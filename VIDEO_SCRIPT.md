@@ -28,7 +28,7 @@ Problem and solution. Hook, build, turn, peak, landing.
 | 4 | 0:55–1:20 | Live proof, pause | Dashboard holdings table: NVDAc row flips to PAUSED; cut to Basescan callback tx 0xf14b91… (status 1, block 67203519) | Push in on the status cell, hard cut to explorer, slow scroll through the tx | Line 5 |
 | 5 | 1:20–1:50 | Live proof, anti-refresh | Guard state read: governing lastNavAt stays 1796362396 after the Loop 2 re-publish; overlay text: "Same NAV. Original timestamp governs." | Static on the state read, kinetic text overlay fades in on the key line | Line 6 |
 | 6 | 1:50–2:15 | Recovery + second holding | Dashboard: NVDAc back to eligible (Loop 4), INTCc row eligible (Loop 5); quick cuts through the two callback txs | Lateral track across the two rows, hard cuts | Line 7 first half |
-| 7 | 2:15–2:30 | Landing | Closing card: project name, repo + dashboard links, track line "Set It and Forget It", "Built 4 Dec 2026, testnet" | Static card, fade out | Line 7 second half |
+| 7 | 2:15–2:30 | Landing | Closing card: project name, repo + dashboard links, track line "Reactive Meets AI", "Built 4 Dec 2026, testnet" | Static card, fade out | Line 7 second half |
 
 ## Asset requirements
 
@@ -56,4 +56,4 @@ Problem and solution. Hook, build, turn, peak, landing.
 - Shot 1: NO counting animation. The StockPilot dashboard does not show a counting NAV age, so the shot shows what is really there — the scores table / Freshness area — with a slow push-in. The rule itself is carried by narration + a short text overlay, never by fabricated data.
 - Shot 4: Basescan is Cloudflare-blocked (403) from the recording VM, so all Base Sepolia tx pages are Blockscout (base-sepolia.blockscout.com), and Lasna txs are Reactscan (lasna.reactscan.net). Loop 3 callback: 0xf14b9144e7fb67a05ffb4c623e5c414ea3c16cd190795b0b91308a72c5c7a28e. Loop 2 callback: 0x80b6531c9a3d693e983ca6c3750180c5522af2b742be31b973d1255cce65380d.
 - Shot 5: the guard dashboard loop cards do NOT render the governing timestamp (they show the published asOf), so the anti-refresh proof on screen is the Blockscout Logs tab of the Loop 2 callback tx, where the EligibilityUpdated event carries asOf 1796362396 — the original timestamp, not the re-published one. Backup: the GitHub view of loops/loop-2.json, which records governingAsOf 1796362396.
-- Shot 7: closing card track line = "Set It and Forget It" (decided 4 Dec 2026; changed from Reactive Meets AI — the entry is a set-and-forget automation). Closing narration line 7 does not mention the track, so no re-recording is needed.
+- Shot 7: closing card track line = "Reactive Meets AI" (FINAL, decided 4 Dec 2026 — do not change again). Closing narration line 7 does not mention the track, so no re-recording is needed.
