@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockPilot Reactive Guard — a NAV staleness guard that runs while the agent sleeps</title>
+<meta name="description" content="StockPilot's 7-day NAV freshness rule, enforced on-chain by a Reactive contract. When a holding's NAV goes stale, allocation increases pause automatically — no bot, no keeper, even while the Python agent is offline. Built for the Reactive Omni Buildathon, track Reactive Meets AI.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f1a'/%3E%3Cpath d='M32 10 L50 26 V54 H14 V26 Z' fill='none' stroke='%23f5b544' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='34' r='6' fill='%2334d399'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:rgba(255,255,255,.045); --panel-solid:#111827; --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+    --text:#eef2ff; --muted:#9aa7c2; --dim:#6b7a94;
+    --amber:#f5b544; --amber-deep:#d97706; --green:#34d399; --green-deep:#059669; --red:#f87171; --red-deep:#dc2626; --sky:#38bdf8;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--sky);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px 64px}
+  header{position:sticky;top:0;z-index:20;margin:0 -20px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(11,15,26,.78);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#f5b544,#d97706 60%,#92400e);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#1a1005;box-shadow:0 6px 24px rgba(245,181,68,.35)}
+  .brand b{font-family:Sora,sans-serif;font-size:19px;letter-spacing:-.02em}
+  .brand span{display:block;font-size:12px;color:var(--muted)}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);background:rgba(255,255,255,.04)}
+  .badge.live{color:#6ee7b7;border-color:rgba(52,211,153,.4);background:rgba(16,185,129,.12)}
+  .badge.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .hero{padding:56px 0 8px;text-align:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#fde68a;padding:8px 16px;border-radius:999px;border:1px solid rgba(245,181,68,.35);background:rgba(217,119,6,.1)}
+  .hero h1{font-family:Sora,sans-serif;font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.03em;margin:24px 0 16px;font-weight:800}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,#f5b544,#34d399,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{font-size:17px;color:var(--muted);max-width:660px;margin:0 auto 32px;line-height:1.65}
+  .hero p.lead b{color:var(--text);font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 26px}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{padding:18px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line)}
+  .stat b{display:block;font-family:Sora,sans-serif;font-size:26px;letter-spacing:-.02em}
+  .stat span{font-size:12px;color:var(--muted)}
+  section{margin-top:44px}
+  h2{font-family:Sora,sans-serif;font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .card{padding:22px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .pill.fresh{color:#6ee7b7;background:rgba(16,185,129,.14);border:1px solid rgba(52,211,153,.35)}
+  .pill.stale{color:#fca5a5;background:rgba(220,38,38,.14);border:1px solid rgba(248,113,113,.4)}
+  .pill.paused{color:#fca5a5;background:rgba(220,38,38,.14);border:1px solid rgba(248,113,113,.4)}
+  .pill.open{color:#6ee7b7;background:rgba(16,185,129,.14);border:1px solid rgba(52,211,153,.35)}
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+  @media(max-width:760px){.flow{grid-template-columns:1fr}.flow .arr{transform:rotate(90deg);text-align:center}}
+  .flow .step{padding:18px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line)}
+  .flow .step b{display:block;font-family:Sora,sans-serif;margin-bottom:4px}
+  .flow .step span{font-size:13px;color:var(--muted)}
+  .flow .arr{align-self:center;color:var(--amber);font-weight:800;font-size:20px}
+  .contracts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:760px){.contracts{grid-template-columns:1fr}}
+  .contract{padding:18px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line)}
+  .contract b{font-family:Sora,sans-serif;display:block;margin-bottom:2px}
+  .contract .chain{font-size:12px;color:var(--amber);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  .contract .addr{font-size:12px;word-break:break-all;margin:10px 0 6px}
+  .contract a{font-size:13px}
+  .loops .loop{padding:18px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);margin-bottom:12px}
+  .loops .loop b{font-family:Sora,sans-serif}
+  .loops .loop .mono{font-size:12px;word-break:break-all}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:14px}
+  .kv dt{color:var(--dim)}
+  .kv dd{margin:0}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;text-align:center}
+  .loading{color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">G</div>
+      <div><b>StockPilot Reactive Guard</b><span>Reactive Omni Buildathon · Reactive Meets AI</span></div>
+    </div>
+    <div class="badges">
+      <span class="badge live"><i></i>Live on testnet</span>
+      <span class="badge">Base Sepolia + Lasna</span>
+      <span class="badge">No bot · No keeper</span>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow">A NAV staleness guard that runs while the agent sleeps</div>
+    <h1>Stale NAV? <em>Allocation paused.</em><br>Fresh NAV? Back in the game.</h1>
+    <p class="lead">StockPilot only trusts a NAV younger than <b>7 days</b>. Until now that rule lived in the Python agent — if the agent was offline, nothing enforced it. This guard moves the rule <b>on-chain</b>: a Reactive contract remembers every holding's last verified NAV timestamp and pauses allocation increases the moment a NAV goes stale, even while the agent is offline.</p>
+    <div class="stats">
+      <div class="stat"><b id="stat-events">…</b><span>NAV events evaluated</span></div>
+      <div class="stat"><b id="stat-callbacks">…</b><span>Callbacks delivered</span></div>
+      <div class="stat"><b id="stat-stale">…</b><span>Stale evaluations</span></div>
+      <div class="stat"><b id="stat-lreact">…</b><span>Guard balance (lREACT)</span></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Holdings — live from the chain</h2>
+    <p class="sub">Read live on every load from NavRegistry and GuardExecutor on Base Sepolia. Nothing on this page is hardcoded. A holding is <b>FRESH</b> while its NAV is under 7 days old; older than that, it is <b>STALE</b> and increases are paused.</p>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Holding</th><th>Last NAV</th><th>Verified at (asOf)</th><th>Age</th><th>Status</th><th>Can increase?</th></tr></thead>
+        <tbody id="holdings-body"><tr><td colspan="6" class="loading">Reading Base Sepolia…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p class="sub">Three contracts, two chains, zero keepers. StockPilot stays exactly as it is — the guard is a new system built on top of it.</p>
+    <div class="flow">
+      <div class="step"><b>1 · NavRegistry</b><span>Base Sepolia. The agent publishes each holding's verified NAV with the feed's own timestamp (<span class="mono">asOf</span>).</span></div>
+      <div class="arr">→</div>
+      <div class="step"><b>2 · NavStalenessGuard</b><span>Reactive Lasna. Subscribes to every publish, checks the 7-day rule, and requests a callback. Exactly 7 days old is still fresh.</span></div>
+      <div class="arr">→</div>
+      <div class="step"><b>3 · GuardExecutor</b><span>Base Sepolia. Sets <span class="mono">paused[holding]</span> from the authenticated callback. <span class="mono">recordIncrease</span> reverts while paused.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Verified loops</h2>
+    <p class="sub">Every loop ran end-to-end on testnet: publish → reactive evaluation on Lasna → callback on Base Sepolia → executor state verified on-chain.</p>
+    <div class="loops" id="loops"><p class="loading">Loading loop records…</p></div>
+  </section>
+
+  <section>
+    <h2>Contracts</h2>
+    <p class="sub">All three verified on Sourcify (exact match). Testnet only — no real money anywhere in this project.</p>
+    <div class="contracts">
+      <div class="contract"><span class="chain">Base Sepolia · 84532</span><b>NavRegistry</b><div class="addr mono" id="addr-registry">0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D</div><a href="https://sepolia.basescan.org/address/0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D" target="_blank" rel="noopener">Basescan ↗</a> · <a href="https://repo.sourcify.dev/contracts/84532/0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D/" target="_blank" rel="noopener">Sourcify ↗</a></div>
+      <div class="contract"><span class="chain">Lasna · 5318007</span><b>NavStalenessGuard</b><div class="addr mono">0x946eFF6cf1d95C5114A61De599D973f2D352e97c</div><a href="https://lasna.reactscan.net/address/0x946eFF6cf1d95C5114A61De599D973f2D352e97c" target="_blank" rel="noopener">Reactscan ↗</a> · <a href="https://repo.sourcify.dev/contracts/5318007/0x946eFF6cf1d95C5114A61De599D973f2D352e97c/" target="_blank" rel="noopener">Sourcify ↗</a></div>
+      <div class="contract"><span class="chain">Base Sepolia · 84532</span><b>GuardExecutor</b><div class="addr mono">0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0</div><a href="https://sepolia.basescan.org/address/0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0" target="_blank" rel="noopener">Basescan ↗</a> · <a href="https://repo.sourcify.dev/contracts/84532/0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0/" target="_blank" rel="noopener">Sourcify ↗</a></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The rule, honestly stated</h2>
+    <div class="card">
+      <dl class="kv">
+        <dt>The rule</dt><dd>A holding's NAV older than 7 days is stale. Exactly 7 days old is still fresh. This is StockPilot's own rule, from its agent README — the guard enforces it on-chain.</dd>
+        <dt>Fail-safe</dt><dd>When in doubt, the guard pauses. A stale evaluation pauses the holding even if its timestamp is older than the newest one seen; the next fresh publish unpauses it.</dd>
+        <dt>High-water mark</dt><dd>The newest NAV timestamp ever seen never rewinds — in the guard and in the executor alike.</dd>
+        <dt>What it is not</dt><dd>Not a portfolio manager. The guard does not pick holdings, set weights, or move money. It only answers one question the agent asks before increasing an allocation: is this NAV still fresh?</dd>
+        <dt>Limits</dt><dd>Testnet only (Base Sepolia + Lasna). NAVs here are published by the operator for the demo; in production the publisher is StockPilot's agent, reading the same Coinbase / Chainlink NAV feeds it already uses. The guard trusts the publisher — it verifies freshness, not the NAV value itself.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <footer>
+    StockPilot Reactive Guard · Reactive Omni Buildathon, track Reactive Meets AI ·
+    <a href="https://github.com/andiPangeranm142/stockpilot-reactive-guard" target="_blank" rel="noopener">GitHub</a> ·
+    StockPilot is the dependency; the Reactive guard system is the submission.
+  </footer>
+</div>
+
+<script type="importmap">{"imports": {"ethers": "https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.min.js"}}</script>
+<script type="module">
+import { ethers } from "ethers";
+
+const BASE_RPC = "https://sepolia.base.org";
+const LASNA_RPC = "https://lasna-rpc.rnk.dev/";
+const REGISTRY = "0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D";
+const GUARD = "0x946eFF6cf1d95C5114A61De599D973f2D352e97c";
+const EXECUTOR = "0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0";
+const STALE_AFTER = 7 * 86400;
+
+const REGISTRY_ABI = ["function lastNav(bytes32) view returns (uint256)", "function lastNavAt(bytes32) view returns (uint256)", "function publishCount(bytes32) view returns (uint256)"];
+const EXECUTOR_ABI = ["function paused(bytes32) view returns (bool)", "function canIncrease(bytes32) view returns (bool)", "function lastNavAt(bytes32) view returns (uint256)", "function lastNav(bytes32) view returns (uint256)", "function targetWeightBps(bytes32) view returns (uint256)", "function trackedCount() view returns (uint256)", "function trackedHoldings(uint256) view returns (bytes32)"];
+const GUARD_ABI = ["function eventsHandled() view returns (uint256)", "function callbacksRequested() view returns (uint256)", "function staleEvents() view returns (uint256)"];
+
+const $ = id => document.getElementById(id);
+const short = h => h.slice(0, 10) + "…" + h.slice(-6);
+const fmtAge = s => {
+  s = Math.max(0, Math.floor(s));
+  if (s < 3600) return Math.floor(s / 60) + "m";
+  if (s < 86400) return (s / 3600).toFixed(1) + "h";
+  return (s / 86400).toFixed(2) + "d";
+};
+const fmtTs = ts => ts > 0 ? new Date(Number(ts) * 1000).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) : "—";
+
+async function main() {
+  const base = new ethers.JsonRpcProvider(BASE_RPC);
+  const lasna = new ethers.JsonRpcProvider(LASNA_RPC);
+  const registry = new ethers.Contract(REGISTRY, REGISTRY_ABI, base);
+  const executor = new ethers.Contract(EXECUTOR, EXECUTOR_ABI, base);
+  const guard = new ethers.Contract(GUARD, GUARD_ABI, lasna);
+
+  // Stats
+  try {
+    const [ev, cb, st] = await Promise.all([guard.eventsHandled(), guard.callbacksRequested(), guard.staleEvents()]);
+    $("stat-events").textContent = ev.toString();
+    $("stat-callbacks").textContent = cb.toString();
+    $("stat-stale").textContent = st.toString();
+  } catch (e) { $("stat-events").textContent = "—"; $("stat-callbacks").textContent = "—"; $("stat-stale").textContent = "—"; }
+  try {
+    const b = await lasna.getBalance(GUARD);
+    $("stat-lreact").textContent = parseFloat(ethers.formatEther(b)).toFixed(3);
+  } catch (e) { $("stat-lreact").textContent = "—"; }
+
+  // Holdings table
+  try {
+    const count = Number(await executor.trackedCount());
+    const now = Math.floor(Date.now() / 1000);
+    let rows = "";
+    for (let i = 0; i < count; i++) {
+      const h = await executor.trackedHoldings(i);
+      const name = ethers.decodeBytes32String(h);
+      const [nav, asOf, paused, canInc, weight, pubs] = await Promise.all([
+        registry.lastNav(h), registry.lastNavAt(h), executor.paused(h),
+        executor.canIncrease(h), executor.targetWeightBps(h), registry.publishCount(h)
+      ]);
+      const asOfN = Number(asOf);
+      const age = now - asOfN;
+      const stale = age > STALE_AFTER;
+      const navUsd = asOfN > 0 ? "$" + parseFloat(ethers.formatUnits(nav, 8)).toFixed(2) : "—";
+      rows += "<tr><td><b>" + name + "</b><br><span class='mono' style='font-size:11px;color:var(--dim)'>" + short(h) + "</span></td>"
+        + "<td>" + navUsd + "<br><span style='font-size:12px;color:var(--dim)'>" + pubs.toString() + " publishes</span></td>"
+        + "<td>" + fmtTs(asOfN) + "</td>"
+        + "<td>" + (asOfN > 0 ? fmtAge(age) : "—") + "</td>"
+        + "<td>" + (asOfN === 0 ? "<span class='pill' style='color:var(--dim)'>NO DATA</span>"
+          : stale ? "<span class='pill stale'>STALE</span>" : "<span class='pill fresh'>FRESH</span>") + "</td>"
+        + "<td>" + (paused ? "<span class='pill paused'>PAUSED</span>" : "<span class='pill open'>OPEN</span>")
+        + "<br><span style='font-size:12px;color:var(--dim)'>target " + (Number(weight) / 100).toFixed(2) + "%</span></td></tr>";
+    }
+    $("holdings-body").innerHTML = rows || "<tr><td colspan='6' class='loading'>No holdings tracked yet.</td></tr>";
+  } catch (e) {
+    $("holdings-body").innerHTML = "<tr><td colspan='6' class='loading'>Could not read Base Sepolia right now — please reload.</td></tr>";
+  }
+
+  // Loop history
+  try {
+    const res = await fetch("loops.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("no loops.json");
+    const loops = await res.json();
+    if (!loops.length) throw new Error("empty");
+    $("loops").innerHTML = loops.map(l => {
+      const state = l.endState.paused ? "<span class='pill paused'>PAUSED</span>" : "<span class='pill open'>OPEN</span>";
+      return "<div class='loop'><b>Loop " + l.loop + " — " + l.label + "</b> · " + l.holding + " · NAV $" + l.navUsd.toFixed(2)
+        + " · asOf " + fmtTs(l.asOf) + " · " + state
+        + "<br><span style='font-size:13px;color:var(--muted)'>End-to-end " + l.endToEndSeconds + "s (react " + l.reactiveLatencySeconds + "s) · "
+        + "publish <a class='mono' href='https://sepolia.basescan.org/tx/" + l.publishTx + "' target='_blank' rel='noopener'>" + short(l.publishTx) + "</a> · "
+        + "reactive <a class='mono' href='https://lasna.reactscan.net/tx/" + l.reactiveTx + "' target='_blank' rel='noopener'>" + short(l.reactiveTx) + "</a> · "
+        + "callback <a class='mono' href='https://sepolia.basescan.org/tx/" + l.callbackTx + "' target='_blank' rel='noopener'>" + short(l.callbackTx) + "</a></span></div>";
+    }).join("");
+  } catch (e) {
+    $("loops").innerHTML = "<p class='loading'>No loops recorded yet — the first verified loop will appear here.</p>";
+  }
+}
+main();
+</script>
+</body>
+</html>

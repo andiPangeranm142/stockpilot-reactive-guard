@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+coverage.json
+cache/
+out/
+broadcast/
+.DS_Store
+loops/*.tmp
