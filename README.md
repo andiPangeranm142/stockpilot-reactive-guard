@@ -18,11 +18,11 @@ This project moves the rule on-chain, where it keeps working whether the agent i
 
 Three contracts, two chains, zero keepers:
 
-1. **NavRegistry** (Base Sepolia) — the agent publishes each holding's verified NAV together with the feed's own timestamp (`asOf`). NAV feeds hold Friday's close over weekends, so `asOf` may legitimately lag wall-clock time; that is why the registry stores the feed's timestamp, not the publish time.
+1. **NavRegistry** (Base Sepolia) — the agent publishes each holding's verified NAV together with the feed's own timestamp (`asOf`) and its latest target weight. NAV feeds hold Friday's close over weekends, so `asOf` may legitimately lag wall-clock time; that is why the registry stores the feed's timestamp, not the publish time.
 
-2. **NavStalenessGuard** (Reactive Lasna) — subscribes to every `NavPublished` event, checks the 7-day rule, and requests a callback to the executor. Exactly 7 days old is still fresh; 7 days plus one second is stale.
+2. **NavStalenessGuard** (Reactive Lasna) — subscribes to every `NavPublished` event, checks the 7-day rule, and requests a callback to the executor. Exactly 7 days old is still fresh; 7 days plus one second is stale. The guard also remembers each holding's latest target weight and passes it in the callback.
 
-3. **GuardExecutor** (Base Sepolia) — receives the authenticated callback (via the official callback proxy) and sets `paused[holding]`. `canIncrease(holding)` is the read the agent checks before any increase. `recordIncrease` is the on-chain enforcement: it reverts while the holding is paused, so a stale holding cannot gain weight even if the agent is run by hand.
+3. **GuardExecutor** (Base Sepolia) — receives the authenticated callback (via the official callback proxy) and sets `paused[holding]` plus the latest target weight. `canIncrease(holding)` is the read the agent checks before any increase. `recordIncrease` is the on-chain enforcement: it reverts while the holding is paused, so a stale holding cannot gain weight even if the agent is run by hand.
 
 ```
 NavRegistry (Base Sepolia) --NavPublished--> NavStalenessGuard (Lasna)
@@ -31,10 +31,12 @@ NavRegistry (Base Sepolia) --NavPublished--> NavStalenessGuard (Lasna)
 
 ## The rules, exactly
 
-- **Stale boundary:** a NAV is stale once `(block.timestamp - asOf) > 7 days`. Exactly 7 days old is fresh. This matches StockPilot's agent rule ("NAV older than 7 days (staleness limit)").
-- **High-water mark:** the newest NAV timestamp ever seen never rewinds — in the guard and in the executor alike. An older `asOf` published later does not move `lastNavAt` backwards.
-- **Fail-safe:** every event is still evaluated on its own `asOf`. A stale evaluation pauses the holding even if its timestamp is older than the high-water mark. When in doubt, pause. The next fresh publish unpauses it.
-- **Future timestamps revert:** the registry rejects `asOf` in the future, and a zero NAV.
+- **Stale boundary:** a NAV is stale once `(block.timestamp - governingAsOf) > 7 days`. Exactly 7 days old is fresh. This matches StockPilot's agent rule ("NAV older than 7 days (staleness limit)").
+- **Anti-refresh:** the timestamp that governs eligibility only moves when the NAV value itself changes. If tomorrow's run reads the same NAV again, the original timestamp still governs — reading an old price twice does not buy it another week of eligibility. The guard (and the executor, mirroring it) keeps the original `lastNavAt` on a same-value re-publish, while the target weight always updates to the latest published one.
+- **Changed NAV, older timestamp:** a changed NAV whose `asOf` is older than the governing one still moves the governing timestamp to that older `asOf` — the freshest verified NAV is what governs, even when its timestamp is older.
+- **Fail-safe:** every event is evaluated on its governing timestamp. A stale evaluation pauses the holding. When in doubt, pause. The next fresh publish unpauses it.
+- **Target weight:** every `NavPublished` event carries the agent's latest target weight (basis points). The guard stores it per holding, passes it in the callback, and the executor stores it — so the weight shown next to a holding is always the one that goes with its governing NAV.
+- **Future timestamps revert:** the registry rejects `asOf` in the future, a zero NAV, and a weight above 10000 bps.
 
 ## Contracts
 
@@ -42,19 +44,21 @@ All three are verified on Sourcify (exact match). Testnet only — no real money
 
 | Contract | Chain | Address | Sourcify |
 | --- | --- | --- | --- |
-| NavRegistry | Base Sepolia (84532) | [0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D](https://sepolia.basescan.org/address/0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D) | [exact match](https://repo.sourcify.dev/contracts/84532/0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D/) |
-| NavStalenessGuard | Lasna (5318007) | [0x946eFF6cf1d95C5114A61De599D973f2D352e97c](https://lasna.reactscan.net/address/0x946eFF6cf1d95C5114A61De599D973f2D352e97c) | [exact match](https://repo.sourcify.dev/contracts/5318007/0x946eFF6cf1d95C5114A61De599D973f2D352e97c/) |
-| GuardExecutor | Base Sepolia (84532) | [0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0](https://sepolia.basescan.org/address/0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0) | [exact match](https://repo.sourcify.dev/contracts/84532/0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0/) |
+| NavRegistry | Base Sepolia (84532) | [0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3](https://sepolia.basescan.org/address/0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3) | [exact match](https://repo.sourcify.dev/contracts/84532/0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3/) |
+| NavStalenessGuard | Lasna (5318007) | [0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5](https://lasna.reactscan.net/address/0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5) | [exact match](https://repo.sourcify.dev/contracts/5318007/0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5/) |
+| GuardExecutor | Base Sepolia (84532) | [0xAa565e102F7fB81D4A25764dceA39bA66C7e5329](https://sepolia.basescan.org/address/0xAa565e102F7fB81D4A25764dceA39bA66C7e5329) | [exact match](https://repo.sourcify.dev/contracts/84532/0xAa565e102F7fB81D4A25764dceA39bA66C7e5329/) |
 
 Deployment transactions:
 
 | Step | Transaction |
 | --- | --- |
-| NavRegistry deployed | [0x3aef92b1a8125c3d2296147b63d53cebce40914c0ff8f4f63147780c0dbcc2e5](https://sepolia.basescan.org/tx/0x3aef92b1a8125c3d2296147b63d53cebce40914c0ff8f4f63147780c0dbcc2e5) |
-| NavStalenessGuard deployed (funded 0.1 lREACT) | [0x6b45382863052e61951a809d6479880ef81cdac395bcc34247555b73a064257e](https://lasna.reactscan.net/tx/0x6b45382863052e61951a809d6479880ef81cdac395bcc34247555b73a064257e) |
-| GuardExecutor deployed | [0x8802d8cb9d3f1e535ed7bdfb5bff267cb1ac24a2287e0954bbbd0602d6a2ee69](https://sepolia.basescan.org/tx/0x8802d8cb9d3f1e535ed7bdfb5bff267cb1ac24a2287e0954bbbd0602d6a2ee69) |
-| Guard wired to executor (`setExecutor`) | [0x9318d2240f75d19fed5deac70af7ea049ec13242d778602b59d6c2b1375f0e45](https://lasna.reactscan.net/tx/0x9318d2240f75d19fed5deac70af7ea049ec13242d778602b59d6c2b1375f0e45) |
-| Executor funded (0.0002 ETH, pays for callback delivery) | [0x02610c6a0a9c261259602cd150a51157bcc465b64cb403a00d0ed053edc7d435](https://sepolia.basescan.org/tx/0x02610c6a0a9c261259602cd150a51157bcc465b64cb403a00d0ed053edc7d435) |
+| NavRegistry deployed | [0xd939428e4d07b11dbaf6feb2ba9f99a818cec618bb355039981000dd71cb9cd7](https://sepolia.basescan.org/tx/0xd939428e4d07b11dbaf6feb2ba9f99a818cec618bb355039981000dd71cb9cd7) |
+| NavStalenessGuard deployed (funded 0.1 lREACT) | [0x79e5d7aedf50c918d8b31d2c3a1f41cd3975d7f6e815b08af6c27c6c56856817](https://lasna.reactscan.net/tx/0x79e5d7aedf50c918d8b31d2c3a1f41cd3975d7f6e815b08af6c27c6c56856817) |
+| GuardExecutor deployed | [0x849c2179cf5f1f5bb907081e7d33aec4deaacd1274daaaaaa24f32ad2f40eb0c](https://sepolia.basescan.org/tx/0x849c2179cf5f1f5bb907081e7d33aec4deaacd1274daaaaaa24f32ad2f40eb0c) |
+| Guard wired to executor (`setExecutor`) | [0x568f1917187dbfd1d25f8b34853badbae181ec5b761fb9e43b72811928ede53a](https://lasna.reactscan.net/tx/0x568f1917187dbfd1d25f8b34853badbae181ec5b761fb9e43b72811928ede53a) |
+| Executor funded (0.0002 ETH, pays for callback delivery) | [0x14a74642648579c580fd1f6e1481210acea858cc1b7f5225add9a7f4542958df](https://sepolia.basescan.org/tx/0x14a74642648579c580fd1f6e1481210acea858cc1b7f5225add9a7f4542958df) |
+
+The first deployment (4 Dec 2026 morning) was superseded the same day after a frame-by-frame re-watch of the invitation video showed two missed requirements — the anti-refresh rule and the target weight in the event. The old addresses are kept on record in [`deployments.json`](deployments.json) under `superseded` (with the reason), and are never reused. One publish went to the old registry before the pause and was never processed by the old guard (its `eventsHandled` stayed 0); the event topic has since changed, so it can never be processed.
 
 Callback proxy (official): `0x476F44b11F5C942c58f4c8E3d0300E5710743585`.
 Holdings tracked at deploy: `NVDAc`, `INTCc` (more can be added by the owner).
@@ -65,35 +69,40 @@ Every loop ran end-to-end on testnet: publish → reactive evaluation on Lasna �
 
 | Loop | What happened | Result |
 | --- | --- | --- |
-| 1 | Fresh NAV for NVDAc (`asOf` = now) | Eligible — `paused` false, `canIncrease` true |
-| 2 | Stale NAV for NVDAc (`asOf` = now − 8 days) | Paused — `paused` true, `canIncrease` false |
-| 3 | Fresh NAV for NVDAc again (`asOf` = now) | Recovered — `paused` false again |
-| 4 | Fresh NAV for INTCc (`asOf` = now) | Eligible — second holding, same rule |
+| 1 | Fresh NAV for NVDAc, $186.10 (`asOf` = now), target 25% | Eligible — `paused` false, `canIncrease` true |
+| 2 | Same NAV for NVDAc re-published ($186.10, newer `asOf`), target 30% | Anti-refresh proof — governing `lastNavAt` did NOT move, weight updated to 30%, still eligible |
+| 3 | Changed NAV for NVDAc, $185.42 (`asOf` = now − 8 days), target 30% | Paused — `paused` true, `canIncrease` false |
+| 4 | Changed NAV for NVDAc again, $187.05 (`asOf` = now), target 30% | Recovered — `paused` false again |
+| 5 | Fresh NAV for INTCc, $34.20 (`asOf` = now), target 15% | Eligible — second holding, same rule |
 
 ## Tests
 
-41 tests, 4 suites, all passing — unit tests for all three contracts plus a fork test pinned to Base Sepolia block 67146000.
+49 tests, 4 suites, all passing — unit tests for all three contracts plus a fork test pinned to Base Sepolia block 67146000.
 
 ```bash
 forge test
 ```
 
-Boundary cases covered: exactly 7 days old is fresh, 7 days + 1 second is stale, future `asOf` reverts, zero NAV reverts, `setEligibility` from anyone but the callback proxy reverts, `setEligibility` with the wrong reactive sender reverts, `recordIncrease` reverts while paused, the high-water mark never rewinds, and a stale event still pauses even when its `asOf` is older than the mark.
+Boundary cases covered: exactly 7 days old is fresh, 7 days + 1 second is stale, future `asOf` reverts, zero NAV reverts, weight above 10000 bps reverts, `setEligibility` from anyone but the callback proxy reverts, `setEligibility` with the wrong reactive sender reverts, `recordIncrease` reverts while paused, the anti-refresh rule (same-value re-publish keeps the original governing timestamp — and the holding still goes stale at the original timestamp + 7 days), a changed NAV moves the governing timestamp (even to an older `asOf`), the target weight updates on every publish and callback, and a stale event still pauses even when its `asOf` is older than the governing one.
 
 ## Dashboard
 
-[`docs/index.html`](docs/index.html) (GitHub Pages) reads live from Base Sepolia and Lasna on every load — holdings table (NAV, `asOf`, age, FRESH/STALE, paused, can increase), guard counters, and the loop history. Nothing on the page is hardcoded.
+[`docs/index.html`](docs/index.html) (GitHub Pages) reads live from Base Sepolia and Lasna on every load — holdings table (NAV, governing `asOf`, age, FRESH/STALE, target weight, paused, can increase), guard counters, and the loop history. Nothing on the page is hardcoded.
 
 ## How to verify
 
 ```bash
 # Guard state on Lasna
-cast call 0x946eFF6cf1d95C5114A61De599D973f2D352e97c "eventsHandled()" --rpc-url https://lasna-rpc.rnk.dev/
-cast call 0x946eFF6cf1d95C5114A61De599D973f2D352e97c "callbacksRequested()" --rpc-url https://lasna-rpc.rnk.dev/
+cast call 0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5 "eventsHandled()" --rpc-url https://lasna-rpc.rnk.dev/
+cast call 0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5 "callbacksRequested()" --rpc-url https://lasna-rpc.rnk.dev/
+# Governing timestamp + target weight for NVDAc (Lasna)
+cast call 0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5 "lastNavAt(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://lasna-rpc.rnk.dev/
+cast call 0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5 "targetWeightBps(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://lasna-rpc.rnk.dev/
 
 # Executor state on Base Sepolia (NVDAc)
-cast call 0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0 "paused(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
-cast call 0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0 "canIncrease(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
+cast call 0xAa565e102F7fB81D4A25764dceA39bA66C7e5329 "paused(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
+cast call 0xAa565e102F7fB81D4A25764dceA39bA66C7e5329 "canIncrease(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
+cast call 0xAa565e102F7fB81D4A25764dceA39bA66C7e5329 "targetWeightBps(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
 ```
 
 ## StockPilot is the dependency, not the submission
@@ -104,7 +113,7 @@ StockPilot (the paper-portfolio agent) was built before this event and is entere
 
 - **Testnet only.** Base Sepolia + Lasna. The NAVs in the demo loops were published by the operator; in production the publisher is StockPilot's agent, reading the same Coinbase / Chainlink NAV feeds it already uses.
 - **The guard trusts the publisher.** It verifies freshness — that the NAV is recent — not the NAV value itself. A wrong but recent NAV would pass. Value verification (e.g. cross-checking the Coinbase API against Chainlink feeds) is StockPilot's existing job, off-chain.
-- **One rule, not a portfolio manager.** The guard does not pick holdings, set weights, or move money. It answers one question before an allocation increase: is this NAV still fresh?
+- **One rule, not a portfolio manager.** The guard does not pick holdings, decide weights, or move money. The agent publishes its latest target weight with each NAV and the guard only remembers it next to the governing timestamp. It answers one question before an allocation increase: is this NAV still fresh?
 - **REACT is illiquid** and the prize is paid in REACT; the nominal prize value may not cash out in full.
 
 ## License

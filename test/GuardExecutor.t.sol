@@ -23,9 +23,9 @@ contract GuardExecutorTest is Test {
         vm.warp(NOW);
     }
 
-    function _callback(bytes32 holding, bool stale, uint256 asOf, uint256 nav) internal {
+    function _callback(bytes32 holding, bool stale, uint256 asOf, uint256 nav, uint16 weight) internal {
         vm.prank(PROXY);
-        executor.setEligibility(GUARD, holding, stale, asOf, nav);
+        executor.setEligibility(GUARD, holding, stale, asOf, nav, weight);
     }
 
     function testInitialHoldingsTracked() public view {
@@ -34,59 +34,84 @@ contract GuardExecutorTest is Test {
         assertEq(executor.trackedHoldings(1), INTC);
     }
 
-    function testFreshCallbackUnpauses() public {
-        _callback(NVDA, false, NOW - 1 hours, 185_42000000);
+    function testFreshCallbackUnpausesAndStoresWeight() public {
+        _callback(NVDA, false, NOW - 1 hours, 185_42000000, 2500);
         assertFalse(executor.paused(NVDA));
         assertTrue(executor.canIncrease(NVDA));
         assertEq(executor.lastNavAt(NVDA), NOW - 1 hours);
         assertEq(executor.lastNav(NVDA), 185_42000000);
+        assertEq(executor.targetWeightBps(NVDA), 2500);
     }
 
     function testStaleCallbackPauses() public {
-        _callback(NVDA, true, NOW - 8 days, 185_42000000);
+        _callback(NVDA, true, NOW - 8 days, 185_42000000, 2500);
         assertTrue(executor.paused(NVDA));
         assertFalse(executor.canIncrease(NVDA));
+        assertEq(executor.targetWeightBps(NVDA), 2500);
     }
 
     function testPauseThenRecovery() public {
-        _callback(NVDA, true, NOW - 8 days, 185_42000000);
+        _callback(NVDA, true, NOW - 8 days, 185_42000000, 2500);
         assertTrue(executor.paused(NVDA));
-        _callback(NVDA, false, NOW, 186_00000000);
+        _callback(NVDA, false, NOW, 186_00000000, 2500);
         assertFalse(executor.paused(NVDA));
         assertTrue(executor.canIncrease(NVDA));
         assertEq(executor.lastNavAt(NVDA), NOW);
     }
 
-    function testHighWaterMarkNeverRewinds() public {
-        _callback(NVDA, false, NOW, 185_42000000);
-        _callback(NVDA, true, NOW - 8 days, 184_00000000);
+    /// @notice Anti-refresh, mirroring the guard: a changed NAV with an
+    ///         older asOf moves the governing timestamp to that older asOf
+    ///         (the freshest verified NAV governs), and the stale pause
+    ///         still applies.
+    function testChangedNavWithOlderAsOfMovesGoverning() public {
+        _callback(NVDA, false, NOW, 185_42000000, 2500);
+        _callback(NVDA, true, NOW - 8 days, 184_00000000, 2500);
         assertTrue(executor.paused(NVDA)); // fail-safe pause still applied
-        assertEq(executor.lastNavAt(NVDA), NOW); // ...but the mark did not rewind
+        assertEq(executor.lastNavAt(NVDA), NOW - 8 days); // ...and the mark moved
+        assertEq(executor.lastNav(NVDA), 184_00000000);
+    }
+
+    /// @notice Anti-refresh, mirroring the guard: a same-value callback
+    ///         keeps the original governing timestamp, while the target
+    ///         weight still updates to the latest published one.
+    function testSameValueCallbackKeepsGoverningTimestamp() public {
+        _callback(NVDA, false, NOW, 185_42000000, 2500);
+        _callback(NVDA, false, NOW + 1 days, 185_42000000, 3000);
+        assertEq(executor.lastNavAt(NVDA), NOW); // timestamp did not move
         assertEq(executor.lastNav(NVDA), 185_42000000);
+        assertEq(executor.targetWeightBps(NVDA), 3000); // ...but the weight did
+        assertFalse(executor.paused(NVDA));
+    }
+
+    function testWeightUpdatesOnEveryCallback() public {
+        _callback(NVDA, false, NOW - 1 hours, 185_42000000, 2500);
+        assertEq(executor.targetWeightBps(NVDA), 2500);
+        _callback(NVDA, false, NOW, 186_00000000, 3000);
+        assertEq(executor.targetWeightBps(NVDA), 3000);
     }
 
     function testSetEligibilityRevertsFromNonProxy() public {
         vm.expectRevert();
-        executor.setEligibility(GUARD, NVDA, false, NOW, 185_42000000);
+        executor.setEligibility(GUARD, NVDA, false, NOW, 185_42000000, 2500);
     }
 
     function testSetEligibilityRevertsFromWrongSender() public {
         vm.prank(PROXY);
         vm.expectRevert();
-        executor.setEligibility(address(0xDEAD), NVDA, false, NOW, 185_42000000);
+        executor.setEligibility(address(0xDEAD), NVDA, false, NOW, 185_42000000, 2500);
     }
 
     function testRecordIncreaseWorksWhenFresh() public {
-        _callback(NVDA, false, NOW - 1 hours, 185_42000000);
+        _callback(NVDA, false, NOW - 1 hours, 185_42000000, 2500);
         executor.recordIncrease(NVDA, 2500);
         assertEq(executor.targetWeightBps(NVDA), 2500);
     }
 
     function testRecordIncreaseRevertsWhenPaused() public {
-        _callback(NVDA, true, NOW - 8 days, 185_42000000);
+        _callback(NVDA, true, NOW - 8 days, 185_42000000, 2500);
         vm.expectRevert(GuardExecutor.HoldingPaused.selector);
         executor.recordIncrease(NVDA, 2500);
-        assertEq(executor.targetWeightBps(NVDA), 0);
+        assertEq(executor.targetWeightBps(NVDA), 2500); // callback weight stays
     }
 
     function testRecordIncreaseRevertsAbove10000Bps() public {

@@ -13,13 +13,25 @@ import {AbstractReactive} from "@reactive/src/base/AbstractReactive.sol";
 ///         pauses (or unpauses) allocation increases for that holding.
 ///
 ///         Two rules govern state here:
-///         1. `lastNavAt` is a high-water mark: it only ever moves forward,
-///            to the newest `asOf` seen. An older `asOf` published later
-///            never rewinds it.
-///         2. Every event is still evaluated on its own `asOf`, fail-safe:
-///            a stale evaluation pauses the holding even if its `asOf` is
-///            older than the high-water mark. When in doubt, pause. A fresh
-///            publish afterwards unpauses it.
+///         1. Anti-refresh: the timestamp that governs eligibility only
+///            moves when the NAV value itself changes. Reading the same
+///            NAV again does not buy it another week of eligibility — if
+///            tomorrow's run reads the same NAV again, the original
+///            timestamp still governs. Only a changed NAV (or the first
+///            publish) updates `lastNavAt`.
+///         2. Staleness is computed from that governing timestamp, not
+///            from the event's own `asOf`. A changed NAV whose `asOf` is
+///            older than the governing one (a feed that froze and only now
+///            reports it) still moves the governing timestamp to that
+///            older `asOf`: the freshest verified NAV is what governs,
+///            even when its timestamp is older. When in doubt, pause — a
+///            stale evaluation pauses the holding, and the next fresh
+///            publish unpauses it.
+///
+///         The guard also remembers each holding's latest target weight
+///         (published with the NAV) and passes it to the executor in the
+///         callback, so the executor always knows the weight that goes
+///         with the governing NAV.
 ///
 ///         Boundary: exactly 7 days old is FRESH; 7 days plus one second
 ///         is STALE. This matches StockPilot's agent rule (README: "NAV
@@ -28,7 +40,7 @@ contract NavStalenessGuard is AbstractReactive {
     /// @notice A NAV is stale once it is more than 7 days old.
     uint256 public constant STALE_AFTER = 7 days;
 
-    /// @notice keccak256("NavPublished(bytes32,uint256,uint256)")
+    /// @notice keccak256("NavPublished(bytes32,uint256,uint256,uint16)")
     uint256 public immutable navTopic0;
 
     uint256 public immutable originChainId;
@@ -45,16 +57,21 @@ contract NavStalenessGuard is AbstractReactive {
 
     bool public paused;
 
-    /// @notice holding -> newest NAV timestamp ever seen (high-water mark).
+    /// @notice holding -> timestamp of the NAV that governs eligibility.
+    ///         Only moves when the NAV value changes (anti-refresh rule).
     mapping(bytes32 => uint256) public lastNavAt;
-    /// @notice holding -> NAV at the high-water mark.
+    /// @notice holding -> NAV at the governing timestamp.
     mapping(bytes32 => uint256) public lastNav;
+    /// @notice holding -> latest target weight published with the NAV (bps).
+    mapping(bytes32 => uint16) public targetWeightBps;
+    /// @notice holding -> true once a NAV has ever been seen for it.
+    mapping(bytes32 => bool) public hasNav;
 
     uint256 public eventsHandled;
     uint256 public callbacksRequested;
     uint256 public staleEvents;
 
-    event NavEvaluated(bytes32 indexed holding, bool stale, uint256 asOf, uint256 nav, uint256 originTxHash);
+    event NavEvaluated(bytes32 indexed holding, bool stale, uint256 asOf, uint256 nav, uint256 originTxHash, uint16 targetWeightBps);
     event CallbackRequested(bytes32 indexed holding, bool stale);
     event ExecutorUpdated(address indexed executor, uint256 indexed destinationChainId);
     event CallbackGasLimitUpdated(uint64 gasLimit);
@@ -100,6 +117,17 @@ contract NavStalenessGuard is AbstractReactive {
         _coverDebt();
     }
 
+    /// @notice Applies the anti-refresh rule: the governing timestamp only
+    ///         moves when the NAV value changes (or on first publish).
+    ///         Re-reading the same NAV keeps the original timestamp.
+    function _applyNav(bytes32 holding_, uint256 nav_, uint256 asOf_) internal {
+        if (!hasNav[holding_] || nav_ != lastNav[holding_]) {
+            lastNavAt[holding_] = asOf_;
+            lastNav[holding_] = nav_;
+            hasNav[holding_] = true;
+        }
+    }
+
     /// @inheritdoc IReactive
     function react(LogRecord memory log_) external onlySystem {
         // Route on topic0 first; ignore anything else silently (reverting as
@@ -107,26 +135,26 @@ contract NavStalenessGuard is AbstractReactive {
         if (log_.topic0 != navTopic0) return;
         if (log_.contractAddress != originRegistry) return;
         if (log_.chainId != originChainId) return;
-        // NavPublished(bytes32 indexed holding, uint256 nav, uint256 asOf)
-        // is a LOG1: topic1 = holding, data = (nav, asOf).
+        // NavPublished(bytes32 indexed holding, uint256 nav, uint256 asOf, uint16 targetWeightBps)
+        // is a LOG1: topic1 = holding, data = (nav, asOf, targetWeightBps).
         if (log_.opCode != 1) return;
 
         bytes32 holding = bytes32(log_.topic1);
-        (uint256 nav, uint256 asOf) = abi.decode(log_.data, (uint256, uint256));
+        (uint256 nav, uint256 asOf, uint16 weight) = abi.decode(log_.data, (uint256, uint256, uint16));
 
-        // Exactly 7 days old is fresh; older than that is stale.
-        bool stale = block.timestamp > asOf + STALE_AFTER;
+        // Anti-refresh: only a changed NAV moves the governing timestamp.
+        _applyNav(holding, nav, asOf);
+        // The target weight is always the latest published one.
+        targetWeightBps[holding] = weight;
 
-        // High-water mark: never rewind.
-        if (asOf > lastNavAt[holding]) {
-            lastNavAt[holding] = asOf;
-            lastNav[holding] = nav;
-        }
+        // Staleness is computed from the governing timestamp, not the
+        // event's own asOf — re-reading a NAV buys no extra eligibility.
+        bool stale = block.timestamp > lastNavAt[holding] + STALE_AFTER;
 
         eventsHandled++;
         if (stale) staleEvents++;
 
-        emit NavEvaluated(holding, stale, asOf, nav, log_.txHash);
+        emit NavEvaluated(holding, stale, lastNavAt[holding], nav, log_.txHash, weight);
 
         if (paused) return;
         if (executor == address(0)) return;
@@ -135,8 +163,11 @@ contract NavStalenessGuard is AbstractReactive {
 
         // First payload argument is reserved: the network overwrites it with
         // this contract's address so the executor can authenticate us.
+        // The callback carries the GOVERNING timestamp, not the event's
+        // asOf, so the executor stores the same governing state.
         bytes memory payload = abi.encodeWithSignature(
-            "setEligibility(address,bytes32,bool,uint256,uint256)", address(0), holding, stale, asOf, nav
+            "setEligibility(address,bytes32,bool,uint256,uint256,uint16)",
+            address(0), holding, stale, lastNavAt[holding], nav, weight
         );
 
         SYSTEM.requestCallbackV_1_0(

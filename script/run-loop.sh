@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Full-loop runner for StockPilot Reactive Guard.
-# Usage: run-loop.sh <loopN> <holding> <nav8> <asOfEpoch> <expectedPaused true|false> "<label>"
+# Usage: run-loop.sh <loopN> <holding> <nav8> <asOfEpoch> <expectedPaused true|false> "<label>" <weightBps> [expectedGoverningEpoch]
 #   holding: e.g. NVDAc ; nav8: NAV in USD with 8 decimals (e.g. 18542000000 = $185.42)
 #   asOfEpoch: unix timestamp of the NAV ; expectedPaused: the executor state the loop must end in
+#   weightBps: latest target weight in basis points (10000 = 100%)
+#   expectedGoverningEpoch: if given (non-zero), the guard's lastNavAt(holding) must equal it
+#     after the callback — the anti-refresh proof (a same-value re-publish must NOT move it).
 # Publishes the NAV, waits for the reactive evaluation on Lasna, waits for the
 # callback on Base Sepolia, verifies the end state, and records loops/loop<N>.json.
+# Contract addresses + event topic are read from deployments.json (single source of truth).
 # SAFETY: refuses to run if loops/loop<N>.json already exists. Never prints the key.
 set -euo pipefail
 cd ~/workspace/stockpilot-reactive-guard
 export PATH="$HOME/.foundry/bin:$PATH"
 
-LOOP="$1"; HOLDING="$2"; NAV="$3"; ASOF="$4"; EXPECTED_PAUSED="$5"; LABEL="$6"
+LOOP="$1"; HOLDING="$2"; NAV="$3"; ASOF="$4"; EXPECTED_PAUSED="$5"; LABEL="$6"; WEIGHT="$7"; EXPECTED_GOVERNING="${8:-0}"
 
 mkdir -p loops
 OUT="loops/loop-${LOOP}.json"
@@ -20,14 +24,14 @@ if [ -f "$OUT" ]; then
 fi
 
 set -a; source ~/workspace/reactive/.env >/dev/null 2>&1; set +a
-REGISTRY=0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D
-GUARD=0x946eFF6cf1d95C5114A61De599D973f2D352e97c
-EXECUTOR=0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0
+REGISTRY=$(python3 -c "import json; print(json.load(open('deployments.json'))['contracts']['baseSepolia']['NavRegistry']['address'])")
+GUARD=$(python3 -c "import json; print(json.load(open('deployments.json'))['contracts']['lasna']['NavStalenessGuard']['address'])")
+EXECUTOR=$(python3 -c "import json; print(json.load(open('deployments.json'))['contracts']['baseSepolia']['GuardExecutor']['address'])")
+NAV_TOPIC0=$(python3 -c "import json; print(json.load(open('deployments.json'))['contracts']['lasna']['NavStalenessGuard']['navTopic0'])")
 BASE_RPC="$BASE_SEPOLIA_RPC"
 LASNA_RPC="$LASNA_RPC"
-NAV_TOPIC0=0x2db89678822f8868acac8fb2cbc12d658020108e6c1a3d0d7862bb582cca09a5
-EVAL_TOPIC0=$(cast keccak "NavEvaluated(bytes32,bool,uint256,uint256,uint256)")
-ELIG_TOPIC0=$(cast keccak "EligibilityUpdated(bytes32,bool,uint256,uint256)")
+EVAL_TOPIC0=$(cast keccak "NavEvaluated(bytes32,bool,uint256,uint256,uint256,uint16)")
+ELIG_TOPIC0=$(cast keccak "EligibilityUpdated(bytes32,bool,uint256,uint256,uint16)")
 
 HOLDING_B32=$(cast format-bytes32-string "$HOLDING")
 
@@ -44,13 +48,15 @@ else:
 
 ev_before=$(cast call "$GUARD" "eventsHandled()" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
 cb_before=$(cast call "$GUARD" "callbacksRequested()" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
+gov_before=$(cast call "$GUARD" "lastNavAt(bytes32)" "$HOLDING_B32" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
 lasna_start=$(cast block-number --rpc-url "$LASNA_RPC")
 base_start=$(cast block-number --rpc-url "$BASE_RPC")
-echo "loop $LOOP ($LABEL): $HOLDING nav=$NAV asOf=$ASOF expectPaused=$EXPECTED_PAUSED"
-echo "  baselines: eventsHandled=$ev_before callbacksRequested=$cb_before lasna_start=$lasna_start base_start=$base_start"
+echo "loop $LOOP ($LABEL): $HOLDING nav=$NAV asOf=$ASOF weightBps=$WEIGHT expectPaused=$EXPECTED_PAUSED expectGoverning=$EXPECTED_GOVERNING"
+echo "  contracts: registry=$REGISTRY guard=$GUARD executor=$EXECUTOR"
+echo "  baselines: eventsHandled=$ev_before callbacksRequested=$cb_before governingLastNavAt=$gov_before lasna_start=$lasna_start base_start=$base_start"
 
 echo "publishing NAV..."
-cast send "$REGISTRY" "publishNav(bytes32,uint256,uint256)" "$HOLDING_B32" "$NAV" "$ASOF" \
+cast send "$REGISTRY" "publishNav(bytes32,uint256,uint256,uint16)" "$HOLDING_B32" "$NAV" "$ASOF" "$WEIGHT" \
   --private-key "$PRIVATE_KEY" --rpc-url "$BASE_RPC" --json > /tmp/pub.json 2>/tmp/pub.err || { echo "PUBLISH FAILED"; cat /tmp/pub.err; exit 3; }
 pub_tx=$(jget /tmp/pub.json transactionHash)
 if [ -z "$pub_tx" ]; then echo "PUBLISH FAILED: no tx hash"; cat /tmp/pub.json; exit 3; fi
@@ -141,13 +147,19 @@ echo "verifying end state..."
 paused_now=$(cast call "$EXECUTOR" "paused(bytes32)" "$HOLDING_B32" --rpc-url "$BASE_RPC")
 can_inc=$(cast call "$EXECUTOR" "canIncrease(bytes32)" "$HOLDING_B32" --rpc-url "$BASE_RPC")
 last_nav_at=$(cast call "$EXECUTOR" "lastNavAt(bytes32)" "$HOLDING_B32" --rpc-url "$BASE_RPC" | xargs cast --to-dec)
+gov_after=$(cast call "$GUARD" "lastNavAt(bytes32)" "$HOLDING_B32" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
+guard_weight_after=$(cast call "$GUARD" "targetWeightBps(bytes32)" "$HOLDING_B32" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
+exec_weight_after=$(cast call "$EXECUTOR" "targetWeightBps(bytes32)" "$HOLDING_B32" --rpc-url "$BASE_RPC" | xargs cast --to-dec)
 ev_after=$(cast call "$GUARD" "eventsHandled()" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
 cb_after=$(cast call "$GUARD" "callbacksRequested()" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
 stale_after=$(cast call "$GUARD" "staleEvents()" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
 guard_lreact=$(cast balance "$GUARD" --rpc-url "$LASNA_RPC")
-echo "  paused=$paused_now canIncrease=$can_inc lastNavAt=$last_nav_at events=$ev_after callbacks=$cb_after staleEvents=$stale_after"
+echo "  paused=$paused_now canIncrease=$can_inc executorLastNavAt=$last_nav_at governingLastNavAt=$gov_after guardWeight=$guard_weight_after execWeight=$exec_weight_after events=$ev_after callbacks=$cb_after staleEvents=$stale_after"
 if [ "$EXPECTED_PAUSED" = "true" ] && [ "$paused_now" != "true" ]; then echo "STATE MISMATCH: expected paused=true, got $paused_now"; exit 7; fi
 if [ "$EXPECTED_PAUSED" = "false" ] && [ "$paused_now" != "false" ]; then echo "STATE MISMATCH: expected paused=false, got $paused_now"; exit 7; fi
+if [ "$EXPECTED_GOVERNING" != "0" ] && [ "$gov_after" != "$EXPECTED_GOVERNING" ]; then echo "GOVERNING MISMATCH: expected guard lastNavAt=$EXPECTED_GOVERNING, got $gov_after (anti-refresh proof FAILED)"; exit 8; fi
+if [ "$guard_weight_after" != "$WEIGHT" ]; then echo "WEIGHT MISMATCH: expected guard targetWeightBps=$WEIGHT, got $guard_weight_after"; exit 8; fi
+if [ "$exec_weight_after" != "$WEIGHT" ]; then echo "WEIGHT MISMATCH: expected executor targetWeightBps=$WEIGHT, got $exec_weight_after"; exit 8; fi
 
 latency=$(( cb_ts - pub_ts ))
 react_latency=$(( react_ts - pub_ts ))
@@ -161,7 +173,9 @@ rec = {
   "nav8": $NAV,
   "navUsd": $NAV / 100000000,
   "asOf": $ASOF,
+  "targetWeightBps": $WEIGHT,
   "expectedPaused": "$EXPECTED_PAUSED" == "true",
+  "expectedGoverningAsOf": $EXPECTED_GOVERNING if $EXPECTED_GOVERNING != 0 else None,
   "publishTx": "$pub_tx",
   "publishBlock": $pub_block,
   "publishTimestamp": $pub_ts,
@@ -178,14 +192,19 @@ rec = {
   "endState": {
     "paused": "$paused_now" == "true",
     "canIncrease": "$can_inc" == "true",
-    "executorLastNavAt": $last_nav_at
+    "executorLastNavAt": $last_nav_at,
+    "governingAsOf": $gov_after,
+    "guardTargetWeightBps": $guard_weight_after,
+    "executorTargetWeightBps": $exec_weight_after
   },
   "guardCounters": {
     "eventsHandledBefore": $ev_before,
     "eventsHandledAfter": $ev_after,
     "callbacksRequestedBefore": $cb_before,
     "callbacksRequestedAfter": $cb_after,
-    "staleEventsAfter": $stale_after
+    "staleEventsAfter": $stale_after,
+    "governingLastNavAtBefore": $gov_before,
+    "governingLastNavAtAfter": $gov_after
   },
   "guardLreactWeiAfter": "$guard_lreact",
   "contracts": {
@@ -197,4 +216,4 @@ rec = {
 json.dump(rec, open(sys.argv[1], "w"), indent=2)
 print("recorded:", sys.argv[1])
 EOF
-echo "LOOP $LOOP DONE: end-to-end ${latency}s (react ${react_latency}s), paused=$paused_now"
+echo "LOOP $LOOP DONE: end-to-end ${latency}s (react ${react_latency}s), paused=$paused_now governingAsOf=$gov_after weight=$WEIGHT"

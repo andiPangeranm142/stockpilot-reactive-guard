@@ -107,11 +107,11 @@
 
   <section>
     <h2>Holdings — live from the chain</h2>
-    <p class="sub">Read live on every load from NavRegistry and GuardExecutor on Base Sepolia. Nothing on this page is hardcoded. A holding is <b>FRESH</b> while its NAV is under 7 days old; older than that, it is <b>STALE</b> and increases are paused.</p>
+    <p class="sub">Read live on every load from NavRegistry, NavStalenessGuard, and GuardExecutor. Nothing on this page is hardcoded. <b>Governing asOf</b> is the timestamp that decides staleness: it only moves when the NAV value itself changes — re-reading the same NAV does not refresh it. A holding is <b>FRESH</b> while its governing NAV is under 7 days old; older than that, it is <b>STALE</b> and increases are paused.</p>
     <div class="card" style="overflow-x:auto">
       <table>
-        <thead><tr><th>Holding</th><th>Last NAV</th><th>Verified at (asOf)</th><th>Age</th><th>Status</th><th>Can increase?</th></tr></thead>
-        <tbody id="holdings-body"><tr><td colspan="6" class="loading">Reading Base Sepolia…</td></tr></tbody>
+        <thead><tr><th>Holding</th><th>Last NAV</th><th>Governing asOf</th><th>Age</th><th>Status</th><th>Target weight</th><th>Can increase?</th></tr></thead>
+        <tbody id="holdings-body"><tr><td colspan="7" class="loading">Reading Base Sepolia…</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -122,7 +122,7 @@
     <div class="flow">
       <div class="step"><b>1 · NavRegistry</b><span>Base Sepolia. The agent publishes each holding's verified NAV with the feed's own timestamp (<span class="mono">asOf</span>).</span></div>
       <div class="arr">→</div>
-      <div class="step"><b>2 · NavStalenessGuard</b><span>Reactive Lasna. Subscribes to every publish, checks the 7-day rule, and requests a callback. Exactly 7 days old is still fresh.</span></div>
+      <div class="step"><b>2 · NavStalenessGuard</b><span>Reactive Lasna. Subscribes to every publish, checks the 7-day rule, and requests a callback. Exactly 7 days old is still fresh. The governing timestamp only moves when the NAV value changes — re-reading the same NAV buys no extra week.</span></div>
       <div class="arr">→</div>
       <div class="step"><b>3 · GuardExecutor</b><span>Base Sepolia. Sets <span class="mono">paused[holding]</span> from the authenticated callback. <span class="mono">recordIncrease</span> reverts while paused.</span></div>
     </div>
@@ -138,9 +138,9 @@
     <h2>Contracts</h2>
     <p class="sub">All three verified on Sourcify (exact match). Testnet only — no real money anywhere in this project.</p>
     <div class="contracts">
-      <div class="contract"><span class="chain">Base Sepolia · 84532</span><b>NavRegistry</b><div class="addr mono" id="addr-registry">0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D</div><a href="https://sepolia.basescan.org/address/0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D" target="_blank" rel="noopener">Basescan ↗</a> · <a href="https://repo.sourcify.dev/contracts/84532/0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D/" target="_blank" rel="noopener">Sourcify ↗</a></div>
-      <div class="contract"><span class="chain">Lasna · 5318007</span><b>NavStalenessGuard</b><div class="addr mono">0x946eFF6cf1d95C5114A61De599D973f2D352e97c</div><a href="https://lasna.reactscan.net/address/0x946eFF6cf1d95C5114A61De599D973f2D352e97c" target="_blank" rel="noopener">Reactscan ↗</a> · <a href="https://repo.sourcify.dev/contracts/5318007/0x946eFF6cf1d95C5114A61De599D973f2D352e97c/" target="_blank" rel="noopener">Sourcify ↗</a></div>
-      <div class="contract"><span class="chain">Base Sepolia · 84532</span><b>GuardExecutor</b><div class="addr mono">0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0</div><a href="https://sepolia.basescan.org/address/0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0" target="_blank" rel="noopener">Basescan ↗</a> · <a href="https://repo.sourcify.dev/contracts/84532/0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0/" target="_blank" rel="noopener">Sourcify ↗</a></div>
+      <div class="contract"><span class="chain">Base Sepolia · 84532</span><b>NavRegistry</b><div class="addr mono" id="addr-registry">0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3</div><a href="https://sepolia.basescan.org/address/0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3" target="_blank" rel="noopener">Basescan ↗</a> · <a href="https://repo.sourcify.dev/contracts/84532/0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3/" target="_blank" rel="noopener">Sourcify ↗</a></div>
+      <div class="contract"><span class="chain">Lasna · 5318007</span><b>NavStalenessGuard</b><div class="addr mono">0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5</div><a href="https://lasna.reactscan.net/address/0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5" target="_blank" rel="noopener">Reactscan ↗</a> · <a href="https://repo.sourcify.dev/contracts/5318007/0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5/" target="_blank" rel="noopener">Sourcify ↗</a></div>
+      <div class="contract"><span class="chain">Base Sepolia · 84532</span><b>GuardExecutor</b><div class="addr mono">0xAa565e102F7fB81D4A25764dceA39bA66C7e5329</div><a href="https://sepolia.basescan.org/address/0xAa565e102F7fB81D4A25764dceA39bA66C7e5329" target="_blank" rel="noopener">Basescan ↗</a> · <a href="https://repo.sourcify.dev/contracts/84532/0xAa565e102F7fB81D4A25764dceA39bA66C7e5329/" target="_blank" rel="noopener">Sourcify ↗</a></div>
     </div>
   </section>
 
@@ -149,9 +149,9 @@
     <div class="card">
       <dl class="kv">
         <dt>The rule</dt><dd>A holding's NAV older than 7 days is stale. Exactly 7 days old is still fresh. This is StockPilot's own rule, from its agent README — the guard enforces it on-chain.</dd>
-        <dt>Fail-safe</dt><dd>When in doubt, the guard pauses. A stale evaluation pauses the holding even if its timestamp is older than the newest one seen; the next fresh publish unpauses it.</dd>
-        <dt>High-water mark</dt><dd>The newest NAV timestamp ever seen never rewinds — in the guard and in the executor alike.</dd>
-        <dt>What it is not</dt><dd>Not a portfolio manager. The guard does not pick holdings, set weights, or move money. It only answers one question the agent asks before increasing an allocation: is this NAV still fresh?</dd>
+        <dt>Anti-refresh</dt><dd>The timestamp that governs eligibility only moves when the NAV value itself changes. If tomorrow's run reads the same NAV again, the original timestamp still governs — reading an old price twice does not buy it another week of eligibility. The guard remembers each holding's latest target weight alongside that governing timestamp, and the callback carries both.</dd>
+        <dt>Fail-safe</dt><dd>When in doubt, the guard pauses. A changed NAV whose timestamp is already older than 7 days pauses the holding, even if the timestamp is older than the one seen before; the next fresh publish unpauses it.</dd>
+        <dt>What it is not</dt><dd>Not a portfolio manager. The guard does not pick holdings, decide weights, or move money — the agent publishes its latest target weight with each NAV, and the guard only remembers it next to the governing timestamp. It answers one question the agent asks before increasing an allocation: is this NAV still fresh?</dd>
         <dt>Limits</dt><dd>Testnet only (Base Sepolia + Lasna). NAVs here are published by the operator for the demo; in production the publisher is StockPilot's agent, reading the same Coinbase / Chainlink NAV feeds it already uses. The guard trusts the publisher — it verifies freshness, not the NAV value itself.</dd>
       </dl>
     </div>
@@ -170,14 +170,14 @@ import { ethers } from "ethers";
 
 const BASE_RPC = "https://sepolia.base.org";
 const LASNA_RPC = "https://lasna-rpc.rnk.dev/";
-const REGISTRY = "0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D";
-const GUARD = "0x946eFF6cf1d95C5114A61De599D973f2D352e97c";
-const EXECUTOR = "0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0";
+const REGISTRY = "0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3";
+const GUARD = "0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5";
+const EXECUTOR = "0xAa565e102F7fB81D4A25764dceA39bA66C7e5329";
 const STALE_AFTER = 7 * 86400;
 
-const REGISTRY_ABI = ["function lastNav(bytes32) view returns (uint256)", "function lastNavAt(bytes32) view returns (uint256)", "function publishCount(bytes32) view returns (uint256)"];
+const REGISTRY_ABI = ["function lastNav(bytes32) view returns (uint256)", "function lastNavAt(bytes32) view returns (uint256)", "function lastTargetWeightBps(bytes32) view returns (uint16)", "function publishCount(bytes32) view returns (uint256)"];
 const EXECUTOR_ABI = ["function paused(bytes32) view returns (bool)", "function canIncrease(bytes32) view returns (bool)", "function lastNavAt(bytes32) view returns (uint256)", "function lastNav(bytes32) view returns (uint256)", "function targetWeightBps(bytes32) view returns (uint256)", "function trackedCount() view returns (uint256)", "function trackedHoldings(uint256) view returns (bytes32)"];
-const GUARD_ABI = ["function eventsHandled() view returns (uint256)", "function callbacksRequested() view returns (uint256)", "function staleEvents() view returns (uint256)"];
+const GUARD_ABI = ["function eventsHandled() view returns (uint256)", "function callbacksRequested() view returns (uint256)", "function staleEvents() view returns (uint256)", "function lastNavAt(bytes32) view returns (uint256)", "function lastNav(bytes32) view returns (uint256)", "function targetWeightBps(bytes32) view returns (uint16)"];
 
 const $ = id => document.getElementById(id);
 const short = h => h.slice(0, 10) + "…" + h.slice(-6);
@@ -208,7 +208,10 @@ async function main() {
     $("stat-lreact").textContent = parseFloat(ethers.formatEther(b)).toFixed(3);
   } catch (e) { $("stat-lreact").textContent = "—"; }
 
-  // Holdings table
+  // Holdings table — age and status are computed from the GOVERNING
+  // timestamp (executor.lastNavAt), the one that decides staleness.
+  // The registry's lastNavAt is shown as the latest read, for contrast:
+  // re-reading the same NAV moves the latest read but not the governing one.
   try {
     const count = Number(await executor.trackedCount());
     const now = Math.floor(Date.now() / 1000);
@@ -216,26 +219,27 @@ async function main() {
     for (let i = 0; i < count; i++) {
       const h = await executor.trackedHoldings(i);
       const name = ethers.decodeBytes32String(h);
-      const [nav, asOf, paused, canInc, weight, pubs] = await Promise.all([
-        registry.lastNav(h), registry.lastNavAt(h), executor.paused(h),
+      const [nav, regAsOf, govAsOf, paused, canInc, weight, pubs] = await Promise.all([
+        registry.lastNav(h), registry.lastNavAt(h), executor.lastNavAt(h), executor.paused(h),
         executor.canIncrease(h), executor.targetWeightBps(h), registry.publishCount(h)
       ]);
-      const asOfN = Number(asOf);
-      const age = now - asOfN;
-      const stale = age > STALE_AFTER;
-      const navUsd = asOfN > 0 ? "$" + parseFloat(ethers.formatUnits(nav, 8)).toFixed(2) : "—";
+      const govN = Number(govAsOf);
+      const regN = Number(regAsOf);
+      const age = now - govN;
+      const stale = govN > 0 && age > STALE_AFTER;
+      const navUsd = govN > 0 ? "$" + parseFloat(ethers.formatUnits(nav, 8)).toFixed(2) : "—";
       rows += "<tr><td><b>" + name + "</b><br><span class='mono' style='font-size:11px;color:var(--dim)'>" + short(h) + "</span></td>"
-        + "<td>" + navUsd + "<br><span style='font-size:12px;color:var(--dim)'>" + pubs.toString() + " publishes</span></td>"
-        + "<td>" + fmtTs(asOfN) + "</td>"
-        + "<td>" + (asOfN > 0 ? fmtAge(age) : "—") + "</td>"
-        + "<td>" + (asOfN === 0 ? "<span class='pill' style='color:var(--dim)'>NO DATA</span>"
+        + "<td>" + navUsd + "<br><span style='font-size:12px;color:var(--dim)'>" + pubs.toString() + " publishes · latest read " + fmtTs(regN) + "</span></td>"
+        + "<td>" + fmtTs(govN) + "</td>"
+        + "<td>" + (govN > 0 ? fmtAge(age) : "—") + "</td>"
+        + "<td>" + (govN === 0 ? "<span class='pill' style='color:var(--dim)'>NO DATA</span>"
           : stale ? "<span class='pill stale'>STALE</span>" : "<span class='pill fresh'>FRESH</span>") + "</td>"
-        + "<td>" + (paused ? "<span class='pill paused'>PAUSED</span>" : "<span class='pill open'>OPEN</span>")
-        + "<br><span style='font-size:12px;color:var(--dim)'>target " + (Number(weight) / 100).toFixed(2) + "%</span></td></tr>";
+        + "<td>" + (Number(weight) / 100).toFixed(2) + "%</td>"
+        + "<td>" + (paused ? "<span class='pill paused'>PAUSED</span>" : "<span class='pill open'>OPEN</span>") + "</td></tr>";
     }
-    $("holdings-body").innerHTML = rows || "<tr><td colspan='6' class='loading'>No holdings tracked yet.</td></tr>";
+    $("holdings-body").innerHTML = rows || "<tr><td colspan='7' class='loading'>No holdings tracked yet.</td></tr>";
   } catch (e) {
-    $("holdings-body").innerHTML = "<tr><td colspan='6' class='loading'>Could not read Base Sepolia right now — please reload.</td></tr>";
+    $("holdings-body").innerHTML = "<tr><td colspan='7' class='loading'>Could not read Base Sepolia right now — please reload.</td></tr>";
   }
 
   // Loop history

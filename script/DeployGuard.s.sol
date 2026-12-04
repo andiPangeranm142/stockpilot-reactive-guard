@@ -14,7 +14,7 @@ contract DeployGuard is Script {
         uint256 deployerKey = vm.envUint("PRIVATE_KEY");
         address originRegistry = vm.envAddress("ORIGIN_REGISTRY");
         uint256 fund = vm.envOr("FUND_LREACT_WEI", uint256(0.1 ether));
-        uint256 topic0 = uint256(keccak256("NavPublished(bytes32,uint256,uint256)"));
+        uint256 topic0 = uint256(keccak256("NavPublished(bytes32,uint256,uint256,uint16)"));
 
         vm.startBroadcast(deployerKey);
         NavStalenessGuard guard = new NavStalenessGuard{value: fund}(BASE_SEPOLIA, originRegistry, topic0);
