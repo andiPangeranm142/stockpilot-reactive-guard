@@ -1,6 +1,6 @@
 # SUBMISSION DRAFT — StockPilot Reactive Guard (DoraHacks)
 
-> Status: FINAL, prepared 4 Dec 2026. Track: Reactive Meets AI (decided 4 Dec 2026). Video link TBD — video is being produced, YouTube link to be pasted at submit time. Everything else below is final and verified on-chain.
+> Status: FINAL, prepared 4 Dec 2026. Track: Set It and Forget It (decided 4 Dec 2026; changed from Reactive Meets AI — the entry is a set-and-forget automation, StockPilot the AI agent is the dependency, not the submitted code). Video link TBD — video is being produced, YouTube link to be pasted at submit time. Everything else below is final and verified on-chain.
 
 ## Project name
 StockPilot Reactive Guard
@@ -9,13 +9,13 @@ StockPilot Reactive Guard
 StockPilot's seven-day NAV rule, enforced on-chain — even while the agent is offline.
 
 ## Track
-Reactive Meets AI
+Set It and Forget It
 
 ## Description
 
 StockPilot is a paper-portfolio agent on Base Sepolia. It scores stocks by their net asset value, and it has one hard rule: a holding whose NAV is more than seven days old does not qualify. The problem is that the rule only lives in the Python agent. Between daily runs, a stale NAV can sit there unnoticed, and nothing stops the next run from acting on it.
 
-StockPilot Reactive Guard moves that rule on-chain. A Reactive contract remembers the source timestamp of each holding's last verified NAV, next to its latest target weight. When a fresh NAV is published, the holding qualifies for scoring. When the NAV passes seven days without a fresh reading, the contract pauses any increase in that holding's paper allocation. When a fresh NAV arrives, it qualifies again. The Python agent can be offline the whole time — the rule keeps working.
+StockPilot Reactive Guard moves that rule on-chain. A Reactive contract remembers the source timestamp of each holding's last verified NAV, next to its latest target weight. When a fresh NAV is published, the holding qualifies for scoring. When the NAV passes seven days without a fresh reading, the contract pauses any increase in that holding's paper allocation. When a fresh NAV arrives, it qualifies again. The Python agent can be offline the whole time — the rule keeps working. Set the rule once and it enforces itself: no keeper, no daily run, no intervention.
 
 Two details matter. First, the original timestamp governs: if tomorrow's run reads the same NAV again, the eligibility window does not extend. Re-reading an old price twice does not buy it another week. Second, the guard stores the target weight together with the timestamp, so the pause decision always sees the allocation it guards.
 
