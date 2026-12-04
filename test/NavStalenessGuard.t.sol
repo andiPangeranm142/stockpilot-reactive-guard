@@ -81,7 +81,7 @@ contract NavStalenessGuardTest is Test {
             topic3: 0,
             data: abi.encode(nav, asOf, weight),
             blockNumber: 1,
-            opCode: 1,
+            opCode: 2, // NavPublished has 1 indexed param -> 2 topics -> LOG2 (see src note)
             blockHash: 0,
             txHash: uint256(keccak256(abi.encode(holding, asOf))),
             logIndex: 0
@@ -243,7 +243,7 @@ contract NavStalenessGuardTest is Test {
 
     function testReactIgnoresWrongOpCode() public {
         IReactive.LogRecord memory log_ = _log(NVDA, NAV_X, NOW, WEIGHT);
-        log_.opCode = 2; // NavPublished is a LOG1
+        log_.opCode = 1; // NavPublished is a LOG2; opCode 1 must be ignored.
         _react(log_);
         assertEq(guard.eventsHandled(), 0);
     }

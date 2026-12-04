@@ -1,41 +1,28 @@
-# StockPilot Reactive Guard — PAUSED 4 Dec 2026 ~10:15 WIB
+# StockPilot Reactive Guard — STATUS 4 Dec 2026 ~13:15 WIB
 
-Work stopped on parent instruction. Nothing deleted. Nothing committed, deployed, or submitted after this point. This file is a status note only (untracked, do not commit).
+Work RESUMED (user: "buat sesuai video aja" / "knp berhenti build?"). Spec correction applied (anti-refresh + target weight, v2 contracts deployed 4 Dec). Then a REAL BUG was found in the v2 guard — see below. Build is now BLOCKED on testnet funding (see "BLOCKER").
 
-## DONE
+## DONE (4 Dec, after resume)
 
-- **Contracts written** (`src/`): NavRegistry, NavStalenessGuard, GuardExecutor. English only.
-- **Tests: 41/41 passing, 4 suites** (`forge test`), incl. 7-day boundary cases + fork test pinned to Base Sepolia block 67146000.
-- **All 3 contracts deployed on testnet, wired, Sourcify exact_match** (see `deployments.json` + README):
-  - NavRegistry (Base Sepolia) `0x2ec8C5a4D79563De0cf91CfB49aA75b0C190Fb0D` — deploy tx `0x3aef92b1a8125c3d2296147b63d53cebce40914c0ff8f4f63147780c0dbcc2e5`
-  - NavStalenessGuard (Lasna) `0x946eFF6cf1d95C5114A61De599D973f2D352e97c` — deploy tx `0x6b45382863052e61951a809d6479880ef81cdac395bcc34247555b73a064257e`, funded 0.1 lREACT
-  - GuardExecutor (Base Sepolia) `0x6C36056F381D9f6Cc4F5bD28B30C9d8b715e6eE0` — deploy tx `0x8802d8cb9d3f1e535ed7bdfb5bff267cb1ac24a2287e0954bbbd0602d6a2ee69`, funded 0.0002 ETH
-  - Wiring `setExecutor` tx `0x9318d2240f75d19fed5deac70af7ea049ec13242d778602b59d6c2b1375f0e45`
-- **Funding (testnet only):** deployer funded 0.002 ETH ×2 from StockPilot testnet wallet; Lasna faucet 0.0035 ETH → 0.3546 lREACT.
-- **Loop runner** written (`script/run-loop.sh`).
-- **Dashboard** written (`docs/index.html`); **GitHub Pages enabled** — live at https://andipangeranm142.github.io/stockpilot-reactive-guard/ (HTTP 200, data path spot-checked on-chain).
-- **Repo public + pushed:** https://github.com/andiPangeranm142/stockpilot-reactive-guard — HEAD `59fa270` (2 commits), branch main. Note: no CI workflow — the `gh` token lacks the `workflow` scope (same as Payday Split).
-- **README.md** written (loop table lists planned loops; tx hashes not yet filled in).
-- **`deployments.json`** written (deployments + funding + tests; `verifiedLoops: []`).
+- **Spec correction (parent, ~10:02 WIB):** anti-refresh governing timestamp + targetWeightBps in NavPublished, stored by the guard and passed in the callback. 49/49 tests at that point.
+- **v2 contracts deployed + Sourcify exact_match** (see `deployments.json`): NavRegistry `0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3`, NavStalenessGuard `0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5` (funded 0.1 lREACT), GuardExecutor `0xAa565e102F7fB81D4A25764dceA39bA66C7e5329` (funded 0.0002 ETH). Wiring `setExecutor` tx `0x568f1917187dbfd1d25f8b34853badbae181ec5b761fb9e43b72811928ede53a`.
+- **opCode bug FOUND + FIXED (4 Dec ~12:30–13:00 WIB):** the v2 guard's react() checked `log_.opCode != 1` (comment said LOG1). The relayer delivers **opCode 2** — one indexed parameter = TWO topics = LOG2 (proven by decoding the real reactive tx `0xc94fa03d…`, gasUsed 72640, zero logs; Reactive MCP `trace_origin_event` = REACTED_NO_CALLBACK). Loop 1's publish was processed in ~1s and silently dropped; the relayer is NOT stalled. The same wrong value was baked into the unit-test helper and the replay test, which is why 49 tests passed while on-chain react() dropped every event. Fix: `!= 2` + LOG2 comment; replay test now uses the exact delivered LogRecord (opCode 2, logIndex 16) against a fresh guard built from current source. **`forge test`: 50/50 passing, 5 suites.**
+- **`script/run-loop.sh` timestamp bug fixed:** receipts carry no `blockTimestamp` — timestamps now come from `cast block` text output.
+- **Funding consolidated (4 Dec ~13:00 WIB):** StockPilot wallet → deployer 0.00045 ETH (tx `0x23d44c07…`), user2 → deployer 0.00049 ETH (tx `0x05bb151f…`); faucet 0.00115 ETH → 0.115 lREACT (tx `0x1e3f98e1…`). Deployer now holds **0.153 lREACT + 0.0000739 ETH**. QDay testnet wallet checked — EMPTY on both chains. No other funded Andi testnet wallet found.
+- **Repo:** HEAD `4025804` (spec correction). This commit (opCode fix + funding records) is next.
+- **Dashboard:** live at https://andipangeranm142.github.io/stockpilot-reactive-guard/ (v2 addresses).
 
-## NOT DONE / STOPPED MID-WAY
+## BLOCKER — testnet funding shortfall (~0.11–0.13 lREACT)
 
-- **Loop 1 — PUBLISHED but NEVER VERIFIED.** Publish tx `0x4d009d432feb10aaf9f2233308f0c80af974cd1f1e71de09b0727a6ddcd7450d` (Base block 67149042, status 1, NVDAc $185.42, asOf 1796351666, fresh). The runner was killed (SIGTERM) while waiting for the Reactive relayer. **No `loops/loop-1.json` was written; reactive tx, callback tx, and end-state verification never ran.** On-chain at kill time: registry `lastNavAt(NVDAc)` = 1796351666; guard `eventsHandled` = 0; executor `paused(NVDAc)` = false. Caveat: the publish is on-chain, so the relayer may still process the event later on its own and change executor state without any record.
-- **Loops 2–4:** not run.
-- **`docs/loops.json`:** not generated.
-- **`SUBMISSION_DRAFT.md`:** not written.
-- **README loop hashes:** not filled.
-- **DoraHacks submit:** not done (was parent's job anyway).
-- **Demo video:** not done (parent's job anyway).
+Redeploy + 5 loops need ~0.26–0.28 lREACT (guard deploy ~0.11 + setExecutor ~0.008 + ~0.03/react × 5). On hand: 0.153 lREACT. **NEED ~0.002 Base Sepolia ETH to the deployer `0x16Db2156631c1Da81ea47DbD05605d3CE44589a1` via a public faucet** (parent to arrange) before the redeploy. Do NOT deploy underfunded — loops would die mid-way and burn the deploy cost.
+
+## NOT DONE
+
+- **Redeploy guard + executor** (registry unchanged) once funded; Sourcify-verify; mark v2 guard/executor superseded in `deployments.json`.
+- **Loops 1–5 fresh** (the v2 publish `0x2e5a8cb4…` was consumed by the dropped react — the new guard will NOT see it; re-publish Loop 1). Loop plan: 1 fresh NVDAc $186.10 weight 2500 → eligible; 2 SAME nav, newer asOf, weight 3000 → anti-refresh proof (governing timestamp must stay at Loop 1's asOf); 3 CHANGED nav $185.42 asOf now−8d → paused; 4 CHANGED nav $187.05 fresh → unpaused; 5 fresh INTCc $34.20 weight 1500 → eligible.
+- **`docs/loops.json`, README loop hashes, commit + push, dashboard live re-verify.**
+- **`SUBMISSION_DRAFT.md`:** on hold (parent confirms the track). **DoraHacks submit + demo video:** parent's job.
 
 ## NOT TOUCHED (per task constraints)
 
-Payday Split repo / contracts / DoraHacks page; StockPilot's Base submission. Only testnet funds moved; no mainnet, no real money.
-
-## TO RESUME (if the direction is confirmed)
-
-1. Re-run Loop 1 fresh (or verify whether the relayer already processed the 10:00 publish, then record it honestly).
-2. Run Loops 2–4 with `script/run-loop.sh`.
-3. Generate `docs/loops.json`; fill README loop hashes; write `SUBMISSION_DRAFT.md`.
-4. Commit + push; re-verify dashboard live.
-5. Parent: DoraHacks submit + demo video. Hard submit deadline Sun 6 Dec 2026 03:00 WIB.
+Payday Split repo / contracts / DoraHacks page; StockPilot's Base submission. Only testnet funds moved; no mainnet, no real money. Deadline: build done Sat 5 Dec 2026 20:00 WIB; hard submit deadline Sun 6 Dec 2026 03:00 WIB.

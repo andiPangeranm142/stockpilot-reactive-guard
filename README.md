@@ -77,7 +77,7 @@ Every loop ran end-to-end on testnet: publish → reactive evaluation on Lasna �
 
 ## Tests
 
-49 tests, 4 suites, all passing — unit tests for all three contracts plus a fork test pinned to Base Sepolia block 67146000.
+50 tests, 5 suites, all passing — unit tests for all three contracts, a fork test pinned to Base Sepolia block 67146000, and a fork replay of the real Loop 1 publish against the current guard source (Lasna block 9908400).
 
 ```bash
 forge test

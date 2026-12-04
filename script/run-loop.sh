@@ -46,6 +46,10 @@ else:
     print(v)
 " "$1" "$2"; }
 
+# Receipts do not carry blockTimestamp in this cast version — read it
+# from the block's text output instead (the JSON field is null).
+block_ts() { cast block "$1" --rpc-url "$2" 2>/dev/null | awk '/^timestamp/ {print $2; exit}'; }
+
 ev_before=$(cast call "$GUARD" "eventsHandled()" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
 cb_before=$(cast call "$GUARD" "callbacksRequested()" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
 gov_before=$(cast call "$GUARD" "lastNavAt(bytes32)" "$HOLDING_B32" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
@@ -64,7 +68,7 @@ echo "  publish tx: $pub_tx"
 sleep 5
 cast receipt "$pub_tx" --rpc-url "$BASE_RPC" --json > /tmp/pub_rcpt.json
 pub_block=$(jget /tmp/pub_rcpt.json blockNumber)
-pub_ts=$(jget /tmp/pub_rcpt.json blockTimestamp)
+pub_ts=$(block_ts "$pub_block" "$BASE_RPC")
 pub_status=$(jget /tmp/pub_rcpt.json status)
 echo "  publish block: $pub_block ts: $pub_ts status: $pub_status"
 if [ "$pub_status" != "1" ]; then echo "PUBLISH TX FAILED (status $pub_status)"; exit 3; fi
@@ -105,7 +109,7 @@ else:
 done
 if [ -z "$react_tx" ]; then echo "TIMEOUT finding reactive tx logs"; exit 5; fi
 cast receipt "$react_tx" --rpc-url "$LASNA_RPC" --json > /tmp/react_rcpt.json
-react_ts=$(jget /tmp/react_rcpt.json blockTimestamp)
+react_ts=$(block_ts "$react_block" "$LASNA_RPC")
 react_status=$(jget /tmp/react_rcpt.json status)
 echo "  reactive tx: $react_tx block: $react_block ts: $react_ts status: $react_status"
 
@@ -138,7 +142,7 @@ else:
 done
 if [ -z "$cb_tx" ]; then echo "TIMEOUT waiting for callback (60+ min?) — react tx $react_tx recorded, rerun the wait manually"; exit 6; fi
 cast receipt "$cb_tx" --rpc-url "$BASE_RPC" --json > /tmp/cb_rcpt.json
-cb_ts=$(jget /tmp/cb_rcpt.json blockTimestamp)
+cb_ts=$(block_ts "$cb_block" "$BASE_RPC")
 cb_status=$(jget /tmp/cb_rcpt.json status)
 cb_from=$(jget /tmp/cb_rcpt.json from)
 echo "  callback tx: $cb_tx block: $cb_block ts: $cb_ts status: $cb_status from: $cb_from"

@@ -136,8 +136,13 @@ contract NavStalenessGuard is AbstractReactive {
         if (log_.contractAddress != originRegistry) return;
         if (log_.chainId != originChainId) return;
         // NavPublished(bytes32 indexed holding, uint256 nav, uint256 asOf, uint16 targetWeightBps)
-        // is a LOG1: topic1 = holding, data = (nav, asOf, targetWeightBps).
-        if (log_.opCode != 1) return;
+        // emits TWO topics (topic0 + topic1 = holding), so it is a LOG2.
+        // opCode is the LOG number, i.e. the topic count — NOT the number
+        // of indexed parameters. (Proven 4 Dec 2026 by decoding the real
+        // reactive tx 0xc94fa03d…: the relayer delivered opCode 2, and the
+        // old `!= 1` check silently dropped the event. PaydaySplit's
+        // DepositReceived has one indexed parameter too and checks `!= 2`.)
+        if (log_.opCode != 2) return;
 
         bytes32 holding = bytes32(log_.topic1);
         (uint256 nav, uint256 asOf, uint16 weight) = abi.decode(log_.data, (uint256, uint256, uint16));
