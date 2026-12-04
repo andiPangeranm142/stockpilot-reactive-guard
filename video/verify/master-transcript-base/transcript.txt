@@ -1,0 +1,11 @@
+[3.790 - 11.510]  Stock Piler scores, stocks by their net asset value, one rule matters most, and NAV older than 7 days does not qualify.
+[12.590 - 20.050]  But the rule lives only in the Python agent, between daily runs, a stay on NAV can sit there, nothing stops the next run from using it.
+[21.230 - 37.150]  So we move the rule on chain, a reactive contract remembers when each NAV was verified, next to its target rate. If the NAV passes 7 days, it pauses any increase in that holding, a fresh NAV lets it qualify again, the agent can be offline, the rule keeps working.
+[38.290 - 45.670]  Here it is, line 3 contracts, a registry on base supported, a guard on lasna, and an executor back on base supported.
+[47.090 - 54.410]  Loop 3 is the proof, we published a NAV 8 days old, the guard saw it, and the executor pauses the holding in 2 seconds,
+[57.180 - 57.920]  and this is
+[57.920 - 64.160]  the detail that matters. Loop 2, reads the same NAV with a newer timestamp, the guard kept the original timestamp.
+[65.660 - 67.700]   reading an old price twice does not by another week.
+[71.370 - 74.470]   fresh NAV and it recovers, a second holding works 2.
+[76.250 - 80.310]   5 loops all verified, all on chain, the code the dashboard,
+[80.530 - 82.030]  and every transaction are linked below.

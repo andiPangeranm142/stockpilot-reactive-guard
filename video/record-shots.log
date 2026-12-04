@@ -1,0 +1,46 @@
+[06:25:47] shot1 attempt 1: goto https://andipangeranm142.github.io/stockpilot/
+[06:25:58] shot1 probe: {"found":{"Freshness":true,"NAV":true,"Scores":true,"stale":true,"Fresh":true,"score":true,"Updated":false,"as of":false,"As of":false},"heads":["StockPilot","Network status","Current target portfolio","Latest agent decision","Token scores (momentum 40% · multiplier 20% · adoption 20% · freshness 20%)","Price & score history","NAV price 22 data points · 13 Nov–4 Dec","Research score (total, 0–100) 24 runs · 13 Nov–4 Dec","Rebalance history"],"len":6298}
+[06:27:22] shot1: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot1.mp4
+[06:27:23] shot2 attempt 1: goto https://github.com/andiPangeranm142/stockpilot/blob/main/agent/stockpilot/api_client.py
+[06:30:38] shot2: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot2.mp4
+[06:30:39] shot3a attempt 1: goto https://andipangeranm142.github.io/stockpilot-reactive-guard/
+[06:32:18] shot3a: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot3a.mp4
+[06:32:19] shot3b attempt 1: goto https://github.com/andiPangeranm142/stockpilot-reactive-guard
+[06:35:24] shot3b: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot3b.mp4
+[06:35:25] shot4a attempt 1: goto https://andipangeranm142.github.io/stockpilot-reactive-guard/
+[06:36:36] shot4a: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot4a.mp4
+[06:36:37] shot4b attempt 1: goto https://base-sepolia.blockscout.com/tx/0xf14b9144e7fb67a05ffb4c623e5c414ea3c16cd190795b0b91308a72c5c7a28e
+[06:36:58] shot4b block 67203519 visible: true
+[06:37:58] shot4b: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot4b.mp4
+[06:37:58] shot4c attempt 1: goto https://lasna.reactscan.net/tx/0x0992ec30f237aff5d473cb89b60260c7a8b9bdab9ee972305b239e5a68dcdb4b
+[06:38:41] shot4c: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot4c.mp4
+[06:38:42] shot5a attempt 1: goto https://andipangeranm142.github.io/stockpilot-reactive-guard/
+[06:39:56] shot5a: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot5a.mp4
+[06:39:56] shot5b attempt 1: goto https://base-sepolia.blockscout.com/tx/0x80b6531c9a3d693e983ca6c3750180c5522af2b742be31b973d1255cce65380d
+[06:40:17] shot5b: clicked Logs tab
+[06:40:21] shot5b probe: {"eligibilityUpdated":false,"asOfNumber":false,"asOfWord":false,"logsVisible":true}
+[06:41:14] shot5b: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot5b.mp4
+[06:41:14] shot5c attempt 1: goto https://github.com/andiPangeranm142/stockpilot-reactive-guard/blob/main/loops/loop-2.json
+[06:43:20] shot5c: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot5c.mp4
+[06:43:21] shot6a attempt 1: goto https://andipangeranm142.github.io/stockpilot-reactive-guard/
+[06:44:31] shot6a: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot6a.mp4
+[06:44:32] shot6b attempt 1: goto https://base-sepolia.blockscout.com/tx/0x5a231c3c7816e5e6061142cef9dc076a986dae5cf90a3527e598053d64dc8e3f
+[06:44:53] shot6b block 67203778 visible: true
+[06:45:49] shot6b: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot6b.mp4
+[06:45:50] shot6c attempt 1: goto https://base-sepolia.blockscout.com/tx/0xc018b7f1d2c6b711a7bb6bf0c90560609d59983a5d2cf8e739cf416f06f4e64d
+[06:46:12] shot6c block 67204044 visible: true
+[06:47:18] shot6c: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot6c.mp4
+[06:47:18] === SUMMARY ===
+[06:47:18] shot1: OK
+[06:47:18] shot2: OK
+[06:47:18] shot3a: OK
+[06:47:18] shot3b: OK
+[06:47:18] shot4a: OK
+[06:47:18] shot4b: OK
+[06:47:18] shot4c: OK
+[06:47:18] shot5a: OK
+[06:47:18] shot5b: OK
+[06:47:18] shot5c: OK
+[06:47:18] shot6a: OK
+[06:47:18] shot6b: OK
+[06:47:18] shot6c: OK

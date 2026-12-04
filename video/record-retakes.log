@@ -1,0 +1,10 @@
+[06:50:44] shot4c-take2 attempt 1: goto https://lasna.reactscan.net/tx/0x0992ec30f237aff5d473cb89b60260c7a8b9bdab9ee972305b239e5a68dcdb4b
+[06:51:05] shot4c-take2: "Success" visible
+[06:52:00] shot4c-take2: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot4c-take2.mp4
+[06:52:01] shot5b-take2 attempt 1: goto https://base-sepolia.blockscout.com/tx/0x80b6531c9a3d693e983ca6c3750180c5522af2b742be31b973d1255cce65380d
+[06:52:24] shot5b-take2: clicked Logs tab
+[06:52:27] shot5b-take2 probe: {"eligibilityUpdated":true,"asOfNumber":true}
+[06:53:26] shot5b-take2: saved /home/hatch/workspace/stockpilot-reactive-guard/video/clips/shot5b-take2.mp4
+[06:53:26] === RETAKE SUMMARY ===
+[06:53:26] shot4c-take2: OK
+[06:53:26] shot5b-take2: OK

@@ -1,0 +1,38 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,46,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,1,2,20,20,70,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:03.74,0:00:07.32,Default,,0,0,0,,StockPilot scores stocks by their net asset value.
+Dialogue: 0,0:00:07.44,0:00:08.76,Default,,0,0,0,,One rule matters most.
+Dialogue: 0,0:00:09.08,0:00:11.64,Default,,0,0,0,,A NAV older than seven days does not qualify.
+Dialogue: 0,0:00:12.84,0:00:15.46,Default,,0,0,0,,But the rule lives only in the Python agent.
+Dialogue: 0,0:00:15.48,0:00:18.16,Default,,0,0,0,,Between daily runs, a stale NAV can sit there.
+Dialogue: 0,0:00:18.14,0:00:20.24,Default,,0,0,0,,Nothing stops the next run from using it.
+Dialogue: 0,0:00:21.00,0:00:23.24,Default,,0,0,0,,So we moved the rule on-chain.
+Dialogue: 0,0:00:23.42,0:00:27.56,Default,,0,0,0,,A Reactive contract remembers when each NAV was verified, next to its target weight.
+Dialogue: 0,0:00:28.06,0:00:31.98,Default,,0,0,0,,If the NAV passes seven days, it pauses any increase in that holding.
+Dialogue: 0,0:00:32.08,0:00:34.46,Default,,0,0,0,,A fresh NAV lets it qualify again.
+Dialogue: 0,0:00:34.60,0:00:35.88,Default,,0,0,0,,The agent can be offline.
+Dialogue: 0,0:00:36.20,0:00:37.24,Default,,0,0,0,,The rule keeps working.
+Dialogue: 0,0:00:38.32,0:00:39.42,Default,,0,0,0,,Here it is live.
+Dialogue: 0,0:00:39.80,0:00:40.60,Default,,0,0,0,,Three contracts.
+Dialogue: 0,0:00:41.06,0:00:46.42,Default,,0,0,0,,A registry on Base Sepolia, a guard on Lasna, and an executor back on Base Sepolia.
+Dialogue: 0,0:00:47.32,0:00:48.74,Default,,0,0,0,,Loop three is the proof.
+Dialogue: 0,0:00:48.96,0:00:50.98,Default,,0,0,0,,We published a NAV eight days old.
+Dialogue: 0,0:00:51.10,0:00:55.08,Default,,0,0,0,,The guard saw it, and the executor paused the holding in two seconds.
+Dialogue: 0,0:00:59.90,0:01:01.46,Default,,0,0,0,,And this is the detail that matters.
+Dialogue: 0,0:01:01.84,0:01:05.52,Default,,0,0,0,,Loop two read the same NAV again, with a newer timestamp.
+Dialogue: 0,0:01:06.14,0:01:08.10,Default,,0,0,0,,The guard kept the original timestamp.
+Dialogue: 0,0:01:09.95,0:01:12.57,Default,,0,0,0,,Reading an old price twice does not buy another week.
+Dialogue: 0,0:01:15.62,0:01:17.62,Default,,0,0,0,,Fresh NAV, and it recovers.
+Dialogue: 0,0:01:17.86,0:01:19.28,Default,,0,0,0,,A second holding works too.
+Dialogue: 0,0:01:23.50,0:01:26.52,Default,,0,0,0,,Five loops, all verified, all on-chain.
+Dialogue: 0,0:01:26.94,0:01:29.82,Default,,0,0,0,,The code, the dashboard, and every transaction are linked below.

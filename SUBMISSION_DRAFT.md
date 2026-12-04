@@ -1,6 +1,6 @@
 # SUBMISSION DRAFT — StockPilot Reactive Guard (DoraHacks)
 
-> Status: FINAL, prepared 4 Dec 2026. Track: Reactive Meets AI (FINAL, decided 4 Dec 2026 — do not change again; the entry is a real working agent, StockPilot, gaining on-chain memory so it becomes stateful). Video link TBD — video is being produced, YouTube link to be pasted at submit time. Everything else below is final and verified on-chain.
+> Status: FINAL, prepared 4 Dec 2026. Track: Reactive Meets AI (FINAL, decided 4 Dec 2026 — do not change again; the entry is a real working agent, StockPilot, gaining on-chain memory so it becomes stateful). Video DONE 4 Dec 2026 — 1:30 (90s), master file `video/stockpilot-reactive-guard-demo.mp4` in the repo; YouTube link to be pasted at submit time. Everything else below is final and verified on-chain.
 
 ## Project name
 StockPilot Reactive Guard
@@ -53,7 +53,7 @@ Full per-loop records with timestamps, counters, and end states: `loops/loop-1.j
 
 - Repo: https://github.com/andiPangeranm142/stockpilot-reactive-guard
 - Dashboard (live reads, no hardcoded figures): https://andipangeranm142.github.io/stockpilot-reactive-guard/
-- Demo video: TBD — YouTube link to be pasted at submit time (master file: `video/stockpilot-reactive-guard-demo.mp4`, under 3 minutes)
+- Demo video: DONE — 1:30 (90s), 1920x1080, voiceover + burned-in English subtitles. Master file in the repo: `video/stockpilot-reactive-guard-demo.mp4`. YouTube link to be pasted here at submit time.
 - StockPilot (the agent this guards, submitted separately to Base Stocks Maxxing): https://github.com/andiPangeranm142/stockpilot
 
 ## Tests

@@ -15,8 +15,12 @@ Problem and solution. Hook, build, turn, peak, landing.
 3. "So we moved the rule on-chain. A Reactive contract remembers when each NAV was verified, next to its target weight. If the NAV passes seven days, it pauses any increase in that holding. A fresh NAV lets it qualify again. The agent can be offline. The rule keeps working."
 4. "Here it is live. Three contracts. A registry on Base Sepolia, a guard on Lasna, and an executor back on Base Sepolia."
 5. "Loop three is the proof. We published a NAV eight days old. The guard saw it, and the executor paused the holding in two seconds."
-6. "And this is the detail that matters. Loop two re-read the same NAV with a newer timestamp. The guard kept the original timestamp. Reading an old price twice does not buy another week."
+6. "And this is the detail that matters. Loop two read the same NAV again, with a newer timestamp. The guard kept the original timestamp. Reading an old price twice does not buy another week."
 7. "Fresh NAV, and it recovers. A second holding works too. Five loops, all verified, all on-chain. The code, the dashboard, and every transaction are linked below."
+
+> Narration note (4 Dec, verified): line 1 is spoken as "Stock Pilot scores stocks…" — the name spaced, because the clone slurs the compound "StockPilot scores". Subtitles keep the written "StockPilot". Whisper base-model check on the 0.88x-slowed take heard "Stock pilots scores stocks … NAV …" — clean.
+>
+> Line 6 was rephrased 4 Dec from "Loop two re-read the same NAV with a newer timestamp" to "Loop two read the same NAV again, with a newer timestamp": two takes could not say "two re-read" clearly (heard as "read" / "look to read"), while "read … again" keeps the meaning in words the clone says cleanly. The anti-refresh point is unchanged — the next sentence ("The guard kept the original timestamp") still does the explaining, and the on-screen Blockscout log shows the governing asOf.
 
 ## Shot list
 

@@ -1,0 +1,104 @@
+1
+00:00:03,740 --> 00:00:07,320
+StockPilot scores stocks by their net asset value.
+
+2
+00:00:07,440 --> 00:00:08,760
+One rule matters most.
+
+3
+00:00:09,080 --> 00:00:11,640
+A NAV older than seven days does not qualify.
+
+4
+00:00:12,840 --> 00:00:15,460
+But the rule lives only in the Python agent.
+
+5
+00:00:15,480 --> 00:00:18,160
+Between daily runs, a stale NAV can sit there.
+
+6
+00:00:18,140 --> 00:00:20,240
+Nothing stops the next run from using it.
+
+7
+00:00:21,000 --> 00:00:23,240
+So we moved the rule on-chain.
+
+8
+00:00:23,420 --> 00:00:27,560
+A Reactive contract remembers when each NAV was verified, next to its target weight.
+
+9
+00:00:28,060 --> 00:00:31,980
+If the NAV passes seven days, it pauses any increase in that holding.
+
+10
+00:00:32,080 --> 00:00:34,460
+A fresh NAV lets it qualify again.
+
+11
+00:00:34,600 --> 00:00:35,880
+The agent can be offline.
+
+12
+00:00:36,200 --> 00:00:37,240
+The rule keeps working.
+
+13
+00:00:38,320 --> 00:00:39,420
+Here it is live.
+
+14
+00:00:39,800 --> 00:00:40,600
+Three contracts.
+
+15
+00:00:41,060 --> 00:00:46,420
+A registry on Base Sepolia, a guard on Lasna, and an executor back on Base Sepolia.
+
+16
+00:00:47,320 --> 00:00:48,740
+Loop three is the proof.
+
+17
+00:00:48,960 --> 00:00:50,980
+We published a NAV eight days old.
+
+18
+00:00:51,100 --> 00:00:55,080
+The guard saw it, and the executor paused the holding in two seconds.
+
+19
+00:00:59,900 --> 00:01:01,460
+And this is the detail that matters.
+
+20
+00:01:01,840 --> 00:01:05,520
+Loop two read the same NAV again, with a newer timestamp.
+
+21
+00:01:06,140 --> 00:01:08,100
+The guard kept the original timestamp.
+
+22
+00:01:09,950 --> 00:01:12,570
+Reading an old price twice does not buy another week.
+
+23
+00:01:15,620 --> 00:01:17,620
+Fresh NAV, and it recovers.
+
+24
+00:01:17,860 --> 00:01:19,280
+A second holding works too.
+
+25
+00:01:23,500 --> 00:01:26,520
+Five loops, all verified, all on-chain.
+
+26
+00:01:26,940 --> 00:01:29,820
+The code, the dashboard, and every transaction are linked below.
+

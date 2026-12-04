@@ -1,0 +1,9 @@
+[3.790 - 11.490]  Stockpiler scores stocks by their net asset value. One rule matters most. A nav older than 7 days does not qualify.
+[12.890 - 37.110]  But the rule lives only in the Python agent. Between daily runs, a sale nav can sit there. Nothing stops the next run from using it. So we moved the rule on chain. A reactive contract remembers when each nav was verified, next to its target rate. If the nav passes 7 days, it pauses any increase in that holding. A fresh nav lets it qualify again. The agent can be offline. The rule keeps working.
+[38.390 - 46.310]  Here it is live. Three contracts. A registry on base apolia, a guard on lasna, and an executor back on base apolia.
+[47.390 - 54.930]  Look 3 is the proof. We published a nav 8 days old. The guard saw it, and the executor paused the holding in 2 seconds.
+[59.990 - 67.930]  And this is the detail that matters. Look 2 reads the same nav again with a newer timestamp. The guard kept the original timestamp.
+[70.230 - 72.390]   Reading an old price twice does not buy another week.
+[75.640 - 79.140]  Fresh nav, and it recovers. A second holding works too.
+[83.570 - 87.910]  Five loops, all verified, all on chain. The code, the dashboard,
+[88.130 - 89.670]  and every transaction are linked below.

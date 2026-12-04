@@ -1,0 +1,1030 @@
+{
+ "language": "en",
+ "words": [
+  {
+   "start": 3.79,
+   "end": 4.71,
+   "text": " Stockpiler"
+  },
+  {
+   "start": 4.71,
+   "end": 5.05,
+   "text": " scores"
+  },
+  {
+   "start": 5.05,
+   "end": 5.49,
+   "text": " stocks"
+  },
+  {
+   "start": 5.49,
+   "end": 5.79,
+   "text": " by"
+  },
+  {
+   "start": 5.79,
+   "end": 6.01,
+   "text": " their"
+  },
+  {
+   "start": 6.01,
+   "end": 6.37,
+   "text": " net"
+  },
+  {
+   "start": 6.37,
+   "end": 6.69,
+   "text": " asset"
+  },
+  {
+   "start": 6.69,
+   "end": 7.17,
+   "text": " value."
+  },
+  {
+   "start": 7.49,
+   "end": 7.61,
+   "text": " One"
+  },
+  {
+   "start": 7.61,
+   "end": 7.83,
+   "text": " rule"
+  },
+  {
+   "start": 7.83,
+   "end": 8.15,
+   "text": " matters"
+  },
+  {
+   "start": 8.15,
+   "end": 8.61,
+   "text": " most."
+  },
+  {
+   "start": 9.13,
+   "end": 9.13,
+   "text": " A"
+  },
+  {
+   "start": 9.13,
+   "end": 9.41,
+   "text": " nav"
+  },
+  {
+   "start": 9.41,
+   "end": 9.77,
+   "text": " older"
+  },
+  {
+   "start": 9.77,
+   "end": 9.99,
+   "text": " than"
+  },
+  {
+   "start": 9.99,
+   "end": 10.33,
+   "text": " 7"
+  },
+  {
+   "start": 10.33,
+   "end": 10.63,
+   "text": " days"
+  },
+  {
+   "start": 10.63,
+   "end": 10.83,
+   "text": " does"
+  },
+  {
+   "start": 10.83,
+   "end": 11.05,
+   "text": " not"
+  },
+  {
+   "start": 11.05,
+   "end": 11.49,
+   "text": " qualify."
+  },
+  {
+   "start": 12.89,
+   "end": 13.17,
+   "text": " But"
+  },
+  {
+   "start": 13.17,
+   "end": 13.37,
+   "text": " the"
+  },
+  {
+   "start": 13.37,
+   "end": 13.65,
+   "text": " rule"
+  },
+  {
+   "start": 13.65,
+   "end": 13.95,
+   "text": " lives"
+  },
+  {
+   "start": 13.95,
+   "end": 14.39,
+   "text": " only"
+  },
+  {
+   "start": 14.39,
+   "end": 14.55,
+   "text": " in"
+  },
+  {
+   "start": 14.55,
+   "end": 14.65,
+   "text": " the"
+  },
+  {
+   "start": 14.65,
+   "end": 14.97,
+   "text": " Python"
+  },
+  {
+   "start": 14.97,
+   "end": 15.31,
+   "text": " agent."
+  },
+  {
+   "start": 15.53,
+   "end": 15.77,
+   "text": " Between"
+  },
+  {
+   "start": 15.77,
+   "end": 16.11,
+   "text": " daily"
+  },
+  {
+   "start": 16.11,
+   "end": 16.51,
+   "text": " runs,"
+  },
+  {
+   "start": 16.69,
+   "end": 16.83,
+   "text": " a"
+  },
+  {
+   "start": 16.83,
+   "end": 17.01,
+   "text": " sale"
+  },
+  {
+   "start": 17.01,
+   "end": 17.25,
+   "text": " nav"
+  },
+  {
+   "start": 17.25,
+   "end": 17.55,
+   "text": " can"
+  },
+  {
+   "start": 17.55,
+   "end": 17.75,
+   "text": " sit"
+  },
+  {
+   "start": 17.75,
+   "end": 18.01,
+   "text": " there."
+  },
+  {
+   "start": 18.19,
+   "end": 18.35,
+   "text": " Nothing"
+  },
+  {
+   "start": 18.35,
+   "end": 18.69,
+   "text": " stops"
+  },
+  {
+   "start": 18.69,
+   "end": 18.95,
+   "text": " the"
+  },
+  {
+   "start": 18.95,
+   "end": 19.13,
+   "text": " next"
+  },
+  {
+   "start": 19.13,
+   "end": 19.39,
+   "text": " run"
+  },
+  {
+   "start": 19.39,
+   "end": 19.55,
+   "text": " from"
+  },
+  {
+   "start": 19.55,
+   "end": 19.83,
+   "text": " using"
+  },
+  {
+   "start": 19.83,
+   "end": 20.09,
+   "text": " it."
+  },
+  {
+   "start": 21.05,
+   "end": 21.61,
+   "text": " So"
+  },
+  {
+   "start": 21.61,
+   "end": 21.83,
+   "text": " we"
+  },
+  {
+   "start": 21.83,
+   "end": 22.11,
+   "text": " moved"
+  },
+  {
+   "start": 22.11,
+   "end": 22.31,
+   "text": " the"
+  },
+  {
+   "start": 22.31,
+   "end": 22.51,
+   "text": " rule"
+  },
+  {
+   "start": 22.51,
+   "end": 22.79,
+   "text": " on"
+  },
+  {
+   "start": 22.79,
+   "end": 23.09,
+   "text": " chain."
+  },
+  {
+   "start": 23.47,
+   "end": 23.57,
+   "text": " A"
+  },
+  {
+   "start": 23.57,
+   "end": 23.89,
+   "text": " reactive"
+  },
+  {
+   "start": 23.89,
+   "end": 24.33,
+   "text": " contract"
+  },
+  {
+   "start": 24.33,
+   "end": 24.77,
+   "text": " remembers"
+  },
+  {
+   "start": 24.77,
+   "end": 25.11,
+   "text": " when"
+  },
+  {
+   "start": 25.11,
+   "end": 25.41,
+   "text": " each"
+  },
+  {
+   "start": 25.41,
+   "end": 25.67,
+   "text": " nav"
+  },
+  {
+   "start": 25.67,
+   "end": 25.91,
+   "text": " was"
+  },
+  {
+   "start": 25.91,
+   "end": 26.39,
+   "text": " verified,"
+  },
+  {
+   "start": 26.63,
+   "end": 26.85,
+   "text": " next"
+  },
+  {
+   "start": 26.85,
+   "end": 27.03,
+   "text": " to"
+  },
+  {
+   "start": 27.03,
+   "end": 27.13,
+   "text": " its"
+  },
+  {
+   "start": 27.13,
+   "end": 27.41,
+   "text": " target"
+  },
+  {
+   "start": 27.41,
+   "end": 27.73,
+   "text": " rate."
+  },
+  {
+   "start": 28.11,
+   "end": 28.31,
+   "text": " If"
+  },
+  {
+   "start": 28.31,
+   "end": 28.49,
+   "text": " the"
+  },
+  {
+   "start": 28.49,
+   "end": 28.73,
+   "text": " nav"
+  },
+  {
+   "start": 28.73,
+   "end": 29.07,
+   "text": " passes"
+  },
+  {
+   "start": 29.07,
+   "end": 29.51,
+   "text": " 7"
+  },
+  {
+   "start": 29.51,
+   "end": 29.85,
+   "text": " days,"
+  },
+  {
+   "start": 30.01,
+   "end": 30.15,
+   "text": " it"
+  },
+  {
+   "start": 30.15,
+   "end": 30.53,
+   "text": " pauses"
+  },
+  {
+   "start": 30.53,
+   "end": 30.83,
+   "text": " any"
+  },
+  {
+   "start": 30.83,
+   "end": 31.23,
+   "text": " increase"
+  },
+  {
+   "start": 31.23,
+   "end": 31.39,
+   "text": " in"
+  },
+  {
+   "start": 31.39,
+   "end": 31.53,
+   "text": " that"
+  },
+  {
+   "start": 31.53,
+   "end": 31.83,
+   "text": " holding."
+  },
+  {
+   "start": 32.13,
+   "end": 32.41,
+   "text": " A"
+  },
+  {
+   "start": 32.41,
+   "end": 32.75,
+   "text": " fresh"
+  },
+  {
+   "start": 32.75,
+   "end": 33.05,
+   "text": " nav"
+  },
+  {
+   "start": 33.05,
+   "end": 33.37,
+   "text": " lets"
+  },
+  {
+   "start": 33.37,
+   "end": 33.51,
+   "text": " it"
+  },
+  {
+   "start": 33.51,
+   "end": 33.83,
+   "text": " qualify"
+  },
+  {
+   "start": 33.83,
+   "end": 34.31,
+   "text": " again."
+  },
+  {
+   "start": 34.65,
+   "end": 34.75,
+   "text": " The"
+  },
+  {
+   "start": 34.75,
+   "end": 35.01,
+   "text": " agent"
+  },
+  {
+   "start": 35.01,
+   "end": 35.23,
+   "text": " can"
+  },
+  {
+   "start": 35.23,
+   "end": 35.39,
+   "text": " be"
+  },
+  {
+   "start": 35.39,
+   "end": 35.73,
+   "text": " offline."
+  },
+  {
+   "start": 36.25,
+   "end": 36.29,
+   "text": " The"
+  },
+  {
+   "start": 36.29,
+   "end": 36.47,
+   "text": " rule"
+  },
+  {
+   "start": 36.47,
+   "end": 36.75,
+   "text": " keeps"
+  },
+  {
+   "start": 36.75,
+   "end": 37.09,
+   "text": " working."
+  },
+  {
+   "start": 38.37,
+   "end": 38.71,
+   "text": " Here"
+  },
+  {
+   "start": 38.71,
+   "end": 38.85,
+   "text": " it"
+  },
+  {
+   "start": 38.85,
+   "end": 38.99,
+   "text": " is"
+  },
+  {
+   "start": 38.99,
+   "end": 39.27,
+   "text": " live."
+  },
+  {
+   "start": 39.85,
+   "end": 39.97,
+   "text": " Three"
+  },
+  {
+   "start": 39.97,
+   "end": 40.45,
+   "text": " contracts."
+  },
+  {
+   "start": 41.11,
+   "end": 41.21,
+   "text": " A"
+  },
+  {
+   "start": 41.21,
+   "end": 41.57,
+   "text": " registry"
+  },
+  {
+   "start": 41.57,
+   "end": 41.83,
+   "text": " on"
+  },
+  {
+   "start": 41.83,
+   "end": 42.03,
+   "text": " base"
+  },
+  {
+   "start": 42.03,
+   "end": 42.49,
+   "text": " Apolia,"
+  },
+  {
+   "start": 42.95,
+   "end": 43.05,
+   "text": " a"
+  },
+  {
+   "start": 43.05,
+   "end": 43.29,
+   "text": " guard"
+  },
+  {
+   "start": 43.29,
+   "end": 43.47,
+   "text": " on"
+  },
+  {
+   "start": 43.47,
+   "end": 43.87,
+   "text": " Lasna,"
+  },
+  {
+   "start": 44.29,
+   "end": 44.47,
+   "text": " and"
+  },
+  {
+   "start": 44.47,
+   "end": 44.61,
+   "text": " an"
+  },
+  {
+   "start": 44.61,
+   "end": 45.19,
+   "text": " executor"
+  },
+  {
+   "start": 45.19,
+   "end": 45.39,
+   "text": " back"
+  },
+  {
+   "start": 45.39,
+   "end": 45.61,
+   "text": " on"
+  },
+  {
+   "start": 45.61,
+   "end": 45.79,
+   "text": " base"
+  },
+  {
+   "start": 45.79,
+   "end": 46.27,
+   "text": " Apolia."
+  },
+  {
+   "start": 47.37,
+   "end": 47.93,
+   "text": " Loop"
+  },
+  {
+   "start": 47.93,
+   "end": 48.11,
+   "text": " 3"
+  },
+  {
+   "start": 48.11,
+   "end": 48.25,
+   "text": " is"
+  },
+  {
+   "start": 48.25,
+   "end": 48.35,
+   "text": " the"
+  },
+  {
+   "start": 48.35,
+   "end": 48.59,
+   "text": " proof."
+  },
+  {
+   "start": 49.01,
+   "end": 49.09,
+   "text": " We"
+  },
+  {
+   "start": 49.09,
+   "end": 49.39,
+   "text": " published"
+  },
+  {
+   "start": 49.39,
+   "end": 49.67,
+   "text": " a"
+  },
+  {
+   "start": 49.67,
+   "end": 49.95,
+   "text": " nav"
+  },
+  {
+   "start": 49.95,
+   "end": 50.25,
+   "text": " 8"
+  },
+  {
+   "start": 50.25,
+   "end": 50.47,
+   "text": " days"
+  },
+  {
+   "start": 50.47,
+   "end": 50.83,
+   "text": " old."
+  },
+  {
+   "start": 51.15,
+   "end": 51.17,
+   "text": " The"
+  },
+  {
+   "start": 51.17,
+   "end": 51.41,
+   "text": " guard"
+  },
+  {
+   "start": 51.41,
+   "end": 51.69,
+   "text": " saw"
+  },
+  {
+   "start": 51.69,
+   "end": 51.93,
+   "text": " it,"
+  },
+  {
+   "start": 52.53,
+   "end": 52.71,
+   "text": " and"
+  },
+  {
+   "start": 52.71,
+   "end": 52.83,
+   "text": " the"
+  },
+  {
+   "start": 52.83,
+   "end": 53.39,
+   "text": " executor"
+  },
+  {
+   "start": 53.39,
+   "end": 53.71,
+   "text": " paused"
+  },
+  {
+   "start": 53.71,
+   "end": 53.91,
+   "text": " the"
+  },
+  {
+   "start": 53.91,
+   "end": 54.19,
+   "text": " holding"
+  },
+  {
+   "start": 54.19,
+   "end": 54.41,
+   "text": " in"
+  },
+  {
+   "start": 54.41,
+   "end": 54.59,
+   "text": " two"
+  },
+  {
+   "start": 54.59,
+   "end": 54.93,
+   "text": " seconds."
+  },
+  {
+   "start": 59.95,
+   "end": 60.13,
+   "text": " And"
+  },
+  {
+   "start": 60.13,
+   "end": 60.29,
+   "text": " this"
+  },
+  {
+   "start": 60.29,
+   "end": 60.41,
+   "text": " is"
+  },
+  {
+   "start": 60.41,
+   "end": 60.53,
+   "text": " the"
+  },
+  {
+   "start": 60.53,
+   "end": 60.81,
+   "text": " detail"
+  },
+  {
+   "start": 60.81,
+   "end": 60.99,
+   "text": " that"
+  },
+  {
+   "start": 60.99,
+   "end": 61.31,
+   "text": " matters."
+  },
+  {
+   "start": 61.89,
+   "end": 62.15,
+   "text": " Loop"
+  },
+  {
+   "start": 62.15,
+   "end": 62.47,
+   "text": " 2"
+  },
+  {
+   "start": 62.47,
+   "end": 62.99,
+   "text": " reads"
+  },
+  {
+   "start": 62.99,
+   "end": 63.17,
+   "text": " the"
+  },
+  {
+   "start": 63.17,
+   "end": 63.43,
+   "text": " same"
+  },
+  {
+   "start": 63.43,
+   "end": 63.63,
+   "text": " nav"
+  },
+  {
+   "start": 63.63,
+   "end": 64.03,
+   "text": " again"
+  },
+  {
+   "start": 64.03,
+   "end": 64.39,
+   "text": " with"
+  },
+  {
+   "start": 64.39,
+   "end": 64.51,
+   "text": " a"
+  },
+  {
+   "start": 64.51,
+   "end": 64.71,
+   "text": " newer"
+  },
+  {
+   "start": 64.71,
+   "end": 65.37,
+   "text": " timestamp."
+  },
+  {
+   "start": 66.19,
+   "end": 66.35,
+   "text": " The"
+  },
+  {
+   "start": 66.35,
+   "end": 66.59,
+   "text": " guard"
+  },
+  {
+   "start": 66.59,
+   "end": 66.79,
+   "text": " kept"
+  },
+  {
+   "start": 66.79,
+   "end": 66.99,
+   "text": " the"
+  },
+  {
+   "start": 66.99,
+   "end": 67.25,
+   "text": " original"
+  },
+  {
+   "start": 67.25,
+   "end": 67.95,
+   "text": " timestamp."
+  },
+  {
+   "start": 70.0,
+   "end": 70.4,
+   "text": " Reading"
+  },
+  {
+   "start": 70.4,
+   "end": 70.56,
+   "text": " an"
+  },
+  {
+   "start": 70.56,
+   "end": 70.72,
+   "text": " old"
+  },
+  {
+   "start": 70.72,
+   "end": 70.98,
+   "text": " price"
+  },
+  {
+   "start": 70.98,
+   "end": 71.24,
+   "text": " twice"
+  },
+  {
+   "start": 71.24,
+   "end": 71.48,
+   "text": " does"
+  },
+  {
+   "start": 71.48,
+   "end": 71.66,
+   "text": " not"
+  },
+  {
+   "start": 71.66,
+   "end": 71.86,
+   "text": " buy"
+  },
+  {
+   "start": 71.86,
+   "end": 72.1,
+   "text": " another"
+  },
+  {
+   "start": 72.1,
+   "end": 72.42,
+   "text": " week."
+  },
+  {
+   "start": 75.67,
+   "end": 75.97,
+   "text": " Fresh"
+  },
+  {
+   "start": 75.97,
+   "end": 76.29,
+   "text": " nav,"
+  },
+  {
+   "start": 76.69,
+   "end": 76.89,
+   "text": " and"
+  },
+  {
+   "start": 76.89,
+   "end": 76.99,
+   "text": " it"
+  },
+  {
+   "start": 76.99,
+   "end": 77.47,
+   "text": " recovers."
+  },
+  {
+   "start": 77.91,
+   "end": 78.05,
+   "text": " A"
+  },
+  {
+   "start": 78.05,
+   "end": 78.29,
+   "text": " second"
+  },
+  {
+   "start": 78.29,
+   "end": 78.59,
+   "text": " holding"
+  },
+  {
+   "start": 78.59,
+   "end": 78.93,
+   "text": " works"
+  },
+  {
+   "start": 78.93,
+   "end": 79.13,
+   "text": " too."
+  },
+  {
+   "start": 83.55,
+   "end": 83.89,
+   "text": " Five"
+  },
+  {
+   "start": 83.89,
+   "end": 84.19,
+   "text": " loops,"
+  },
+  {
+   "start": 84.59,
+   "end": 84.85,
+   "text": " all"
+  },
+  {
+   "start": 84.85,
+   "end": 85.21,
+   "text": " verified,"
+  },
+  {
+   "start": 85.71,
+   "end": 85.93,
+   "text": " all"
+  },
+  {
+   "start": 85.93,
+   "end": 86.13,
+   "text": " on"
+  },
+  {
+   "start": 86.13,
+   "end": 86.37,
+   "text": " chain."
+  },
+  {
+   "start": 86.99,
+   "end": 87.11,
+   "text": " The"
+  },
+  {
+   "start": 87.11,
+   "end": 87.35,
+   "text": " code,"
+  },
+  {
+   "start": 87.53,
+   "end": 87.55,
+   "text": " the"
+  },
+  {
+   "start": 87.55,
+   "end": 87.89,
+   "text": " dashboard,"
+  },
+  {
+   "start": 88.13,
+   "end": 88.21,
+   "text": " and"
+  },
+  {
+   "start": 88.21,
+   "end": 88.41,
+   "text": " every"
+  },
+  {
+   "start": 88.41,
+   "end": 88.87,
+   "text": " transaction"
+  },
+  {
+   "start": 88.87,
+   "end": 89.17,
+   "text": " are"
+  },
+  {
+   "start": 89.17,
+   "end": 89.39,
+   "text": " linked"
+  },
+  {
+   "start": 89.39,
+   "end": 89.67,
+   "text": " below."
+  }
+ ]
+}
