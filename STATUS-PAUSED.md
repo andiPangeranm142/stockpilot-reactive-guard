@@ -1,28 +1,37 @@
-# StockPilot Reactive Guard — STATUS 4 Dec 2026 ~13:15 WIB
+# StockPilot Reactive Guard — STATUS 4 Dec 2026 ~13:45 WIB (v3 LIVE, 5/5 loops verified)
 
-Work RESUMED (user: "buat sesuai video aja" / "knp berhenti build?"). Spec correction applied (anti-refresh + target weight, v2 contracts deployed 4 Dec). Then a REAL BUG was found in the v2 guard — see below. Build is now BLOCKED on testnet funding (see "BLOCKER").
+Build COMPLETE. Remaining for the parent: SUBMISSION_DRAFT.md (track on hold), DoraHacks submit, demo video. Hard submit deadline Sun 6 Dec 2026 03:00 WIB; build target was Sat 5 Dec 20:00 WIB (met a day early).
 
-## DONE (4 Dec, after resume)
+## DONE (4 Dec, after funding confirmed)
 
-- **Spec correction (parent, ~10:02 WIB):** anti-refresh governing timestamp + targetWeightBps in NavPublished, stored by the guard and passed in the callback. 49/49 tests at that point.
-- **v2 contracts deployed + Sourcify exact_match** (see `deployments.json`): NavRegistry `0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3`, NavStalenessGuard `0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5` (funded 0.1 lREACT), GuardExecutor `0xAa565e102F7fB81D4A25764dceA39bA66C7e5329` (funded 0.0002 ETH). Wiring `setExecutor` tx `0x568f1917187dbfd1d25f8b34853badbae181ec5b761fb9e43b72811928ede53a`.
-- **opCode bug FOUND + FIXED (4 Dec ~12:30–13:00 WIB):** the v2 guard's react() checked `log_.opCode != 1` (comment said LOG1). The relayer delivers **opCode 2** — one indexed parameter = TWO topics = LOG2 (proven by decoding the real reactive tx `0xc94fa03d…`, gasUsed 72640, zero logs; Reactive MCP `trace_origin_event` = REACTED_NO_CALLBACK). Loop 1's publish was processed in ~1s and silently dropped; the relayer is NOT stalled. The same wrong value was baked into the unit-test helper and the replay test, which is why 49 tests passed while on-chain react() dropped every event. Fix: `!= 2` + LOG2 comment; replay test now uses the exact delivered LogRecord (opCode 2, logIndex 16) against a fresh guard built from current source. **`forge test`: 50/50 passing, 5 suites.**
-- **`script/run-loop.sh` timestamp bug fixed:** receipts carry no `blockTimestamp` — timestamps now come from `cast block` text output.
-- **Funding consolidated (4 Dec ~13:00 WIB):** StockPilot wallet → deployer 0.00045 ETH (tx `0x23d44c07…`), user2 → deployer 0.00049 ETH (tx `0x05bb151f…`); faucet 0.00115 ETH → 0.115 lREACT (tx `0x1e3f98e1…`). Deployer now holds **0.153 lREACT + 0.0000739 ETH**. QDay testnet wallet checked — EMPTY on both chains. No other funded Andi testnet wallet found.
-- **Repo:** HEAD `4025804` (spec correction). This commit (opCode fix + funding records) is next.
-- **Dashboard:** live at https://andipangeranm142.github.io/stockpilot-reactive-guard/ (v2 addresses).
+- **Funding (parent, phone):** claimed 0.005 ETH from Zalalena faucet → deployer 0.0000739 → 0.0050739 ETH (verified on-chain). Converted 0.002 ETH → 0.2 lREACT via the official Lasna faucet, tx `0xe86171a103276b7896cc74d64a145d01da578f3a1873b015b9517da2f8dfc6c4` (Base block 67201708). Deployer before v3 redeploy: 0.353 lREACT / 0.0030739 ETH.
+- **Tests re-run on fixed source: 50/50 passing, 5 suites.**
+- **v3 contracts deployed + Sourcify exact_match:**
+  - NavStalenessGuard (Lasna) `0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6` — deploy tx `0xdc32d5cba18b12406771cc8fe1631d3b8788cf2517be2ba585242721cd797514` (Lasna block 9910178, gas 979539), funded **0.18 lREACT** (0.1 default was NOT enough for 5 full reacts at ~0.02 each).
+  - GuardExecutor (Base Sepolia) `0x456a54299C8F0035dBbD92B1553555147f278d11` — deploy tx `0x02f92abd53bd2f8a5a22becb4cf26577a89202d09709b02ed1cb3db867555814` (Base block 67201958), funded 0.0002 ETH (fund tx `0xb8b04daa43710c6aeec0c4f4d290ff5c71a5345c49c049f4b4f9df10e14dec20`).
+  - Wiring `setExecutor` tx `0x372351d9f752023fe2d0e2d524d06287db781eb627364992460d16adeb46f57f` (Lasna block 9910210). Verified on-chain: guard.executor = executor, executor._CALLBACK_SENDER = guard, origin/destination chainIds 84532, navTopic0 unchanged. Registry v2 `0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3` UNCHANGED.
+  - v2 guard `0xe3Ea3B51…` + executor `0xAa565e10…` marked superseded in `deployments.json` (kept on record, never reused).
+- **Loops 1–5, ALL verified end-to-end (records in `loops/`, merged to `docs/loops.json`):**
 
-## BLOCKER — testnet funding shortfall (~0.11–0.13 lREACT)
+  | Loop | Holding | NAV | Result | Publish / React / Callback (blocks) | End-to-end |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | NVDAc | $186.10 fresh, w 2500 | eligible | `0x53c147dc…` 67202712 / `0x232e38c3…` 9910333 / `0x85ee3818…` 67202723 | 2s |
+  | 2 | NVDAc | $186.10 SAME value, newer asOf, w 3000 | ANTI-REFRESH PROOF — governing `lastNavAt` stayed 1796362396, weight → 3000, still eligible | `0x826e9620…` 67203243 / `0x543e7f31…` 9910430 / `0x80b6531c…` 67203249 | 1s |
+  | 3 | NVDAc | $185.42, asOf now−8d, w 3000 | PAUSED (`paused` true, `canIncrease` false, staleEvents 1) | `0xce7621a3…` 67203510 / `0x0992ec30…` 9910480 / `0xf14b9144…` 67203519 | 2s |
+  | 4 | NVDAc | $187.05 fresh, w 3000 | RECOVERED — `paused` false again | `0x5eba9796…` 67203769 / `0xdf270364…` 9910527 / `0x5a231c3c…` 67203778 | 2s |
+  | 5 | INTCc | $34.20 fresh, w 1500 | eligible (second holding) | `0x55b67342…` 67204032 / `0x9aebc987…` 9910577 / `0xc018b7f1…` 67204044 | 2s |
 
-Redeploy + 5 loops need ~0.26–0.28 lREACT (guard deploy ~0.11 + setExecutor ~0.008 + ~0.03/react × 5). On hand: 0.153 lREACT. **NEED ~0.002 Base Sepolia ETH to the deployer `0x16Db2156631c1Da81ea47DbD05605d3CE44589a1` via a public faucet** (parent to arrange) before the redeploy. Do NOT deploy underfunded — loops would die mid-way and burn the deploy cost.
+  Final guard counters: eventsHandled 5, callbacksRequested 5, staleEvents 1. Relayer never stalled; every callback came via the official proxy from relayer `0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0`. Guard lREACT after 5 loops: 0.0794 (each full react ≈ 0.020 lREACT). Executor ETH after: 0.0001955. Deployer reserve: 0.068 lREACT + 0.00287 ETH.
+- **Runner bug found + fixed during Loop 1:** `run-loop.sh` compared the raw `cast call` hex word (`0x00…00`) against the strings "true"/"false", so it exited 7 even though Loop 1 had fully succeeded on-chain. Fixed to numeric comparison (`cast --to-dec`) + same fix in the JSON writer. `loops/loop-1.json` was written from the runner's observed output with every hash/block/timestamp/end-state value re-verified on-chain afterwards (noted in the record's `recordNote`). Loops 2–5 were written by the fixed runner.
+- **README:** v3 contract table + deploy txs + loop table with all 15 tx hashes + verify commands updated to v3 addresses + v2 opCode-bug history paragraph.
+- **Dashboard:** `docs/index.html` updated to v3 addresses (was still pointing at the dead v2 guard/executor — caught before submit). Live check 4 Dec ~13:45 WIB: HTTP 200; loops.json serving 5 loops (after the Pages deploy caught up — first check 404'd while the new commit was still deploying).
+- **Repo:** HEAD `29a6014` (pushed): "v3 redeploy (opCode LOG2 fix) + 5 verified loops + dashboard on v3".
 
-## NOT DONE
+## NOT DONE (parent's jobs)
 
-- **Redeploy guard + executor** (registry unchanged) once funded; Sourcify-verify; mark v2 guard/executor superseded in `deployments.json`.
-- **Loops 1–5 fresh** (the v2 publish `0x2e5a8cb4…` was consumed by the dropped react — the new guard will NOT see it; re-publish Loop 1). Loop plan: 1 fresh NVDAc $186.10 weight 2500 → eligible; 2 SAME nav, newer asOf, weight 3000 → anti-refresh proof (governing timestamp must stay at Loop 1's asOf); 3 CHANGED nav $185.42 asOf now−8d → paused; 4 CHANGED nav $187.05 fresh → unpaused; 5 fresh INTCc $34.20 weight 1500 → eligible.
-- **`docs/loops.json`, README loop hashes, commit + push, dashboard live re-verify.**
-- **`SUBMISSION_DRAFT.md`:** on hold (parent confirms the track). **DoraHacks submit + demo video:** parent's job.
+- **`SUBMISSION_DRAFT.md`:** on hold (parent confirms the track).
+- **DoraHacks submit + demo video:** parent's job.
 
 ## NOT TOUCHED (per task constraints)
 
-Payday Split repo / contracts / DoraHacks page; StockPilot's Base submission. Only testnet funds moved; no mainnet, no real money. Deadline: build done Sat 5 Dec 2026 20:00 WIB; hard submit deadline Sun 6 Dec 2026 03:00 WIB.
+Payday Split repo / contracts / DoraHacks page; StockPilot's Base submission. Only testnet funds moved; no mainnet, no real money.
