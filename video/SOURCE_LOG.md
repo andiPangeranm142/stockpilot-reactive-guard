@@ -22,8 +22,8 @@ state-changing clicks. Frame checks in `video/verify/`, clip notes in
 |---|---|---|
 | shot1.mp4 (26.2s) | StockPilot dashboard https://andipangeranm142.github.io/stockpilot/ | s1: 9–21s |
 | shot2.mp4 (69.0s) | GitHub https://github.com/andiPangeranm142/stockpilot/blob/main/agent/stockpilot/api_client.py (line 13 + STALENESS_LIMIT) | s2: 54–69s |
-| shot3a.mp4 (19.9s) | Guard dashboard https://andipangeranm142.github.io/stockpilot-reactive-guard/ | s3: 0–12s; s4: 12–19.88s |
-| shot3b.mp4 (52.0s) | GitHub https://github.com/andiPangeranm142/stockpilot-reactive-guard (tree + README) | s3: 44–52s; s4: 24–34s |
+| shot3a.mp4 (19.9s) | Guard dashboard https://andipangeranm142.github.io/stockpilot-reactive-guard/ | s3: 6.2–12s; s4: 12–19.88s (head 0–6s is pure white — page mid-load; first rendered frame ~6.05s) |
+| shot3b.mp4 (52.0s) | GitHub https://github.com/andiPangeranm142/stockpilot-reactive-guard (tree + README) | s3: 40–51.96s; s4: 25.2–34s (tree renders ~25.2s; 24s is header + empty body) |
 | shot4a.mp4 (25.0s) | Guard dashboard, Verified loops — Loop 3 PAUSED | s5: 21–25s |
 | shot4b.mp4 (34.7s) | Blockscout https://base-sepolia.blockscout.com/tx/0xf14b9144…c7a28e (Loop 3 callback, block 67203519) | s5: 16–30s |
 | shot4c.mp4 (31.4s) | Reactscan https://lasna.reactscan.net/tx/0x0992ec30…cdb4b (Loop 3 reactive, block 67203518) | s5: 22–28s |
@@ -96,7 +96,23 @@ Burned in with ffmpeg subtitles filter → final `stockpilot-reactive-guard-demo
   video: Loop 3 Blockscout details at 54s, Reactscan Lasna overview
   (STATUS SUCCESS, block 9,910,480, origin event) at 58s, Holdings
   NVDAc/INTCc FRESH at 78s, Loop 4 callback at 80s.
-- Master transcript (faster-whisper small + base via
+- White-gap fix (4 Dec, parent frame-by-frame QA of the 90.24s export):
+  gap 1 = final 21.6–27.4s (5.8s pure white, shot3a head 0–6.0s, dashboard
+  mid-load) and gap 2 = final 46.4–47.7s (1.3s GitHub header + empty body,
+  shot3b head at 24.0s, tree renders ~25.2s). Fixed by moving in-points
+  past render in `assemble.py` — s3: shot3a 6.2–12.0 + shot3b 40.0–51.96;
+  s4: shot3a 12.0–19.88 + shot3b 25.2–34.0 — no freeze-hold (a 5.8s freeze
+  would fail motion QA), no re-recording, no narration change. Timeline,
+  audio (MD5-identical) and subtitle cues untouched; segment starts
+  identical to the original run. Re-verified on the NEW export: 0 white
+  frames in 20–28s and 44–50s at 10 fps (max whitefrac 0.875 = real
+  GitHub tree); full 1 fps scan clean (only light Blockscout pages at
+  0.91–0.936, unchanged from the old file, verified rendered in frame);
+  old-vs-new frame diff shows ONLY s3 (21–38s) and s4's tree flash
+  (46–47s) changed, everything else pixel-identical; title card, Loop 3
+  proof (48s dashboard PAUSED, 55s Blockscout CallbackProxy, 58s
+  Reactscan SUCCESS block 9,910,480) and closing card (Reactive Meets AI,
+  both links readable) all spot-checked in frame.
   /opt/muse/assets/audio/transcribe_chunks.py): all 7 segments land on their
   planned times; every script word is spoken. Remaining differences are
   Whisper artefacts ("StockPilot" merged to "Stockpiler", numbers as digits,

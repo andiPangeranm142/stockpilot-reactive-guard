@@ -21,6 +21,17 @@ moving every Blockscout in-point past render (shot4b 24s, shot6b/6c 24s —
 verified rendered in frame), and (b) extra holds so every listed clip
 fits: s5 extra 3.5s (Loop 3 card + Blockscout callback + Reactscan),
 s7a extra 3.0s (Holdings rows + Loop 4 + Loop 5 callback txs).
+
+White-gap fix (4 Dec, frame-by-frame QA of the finished 90.24s export):
+shot3a's head is pure white 0.0–6.0s (dashboard page mid-load; first
+rendered frame ~6.05s) so s3 showed 5.8s of white (final 21.6–27.4s), and
+shot3b's head at 24.0s is GitHub header + empty body (tree renders
+~25.2s) so s4 showed 1.3s of white (final 46.4–47.7s). Fixed by moving
+in-points past render, NOT by freeze-holding (a 5.8s freeze would fail
+motion QA): s3 now uses shot3a 6.2–12.0 + shot3b 40.0–51.96, s4 uses
+shot3a 12.0–19.88 + shot3b 25.2–34.0. The dashboard scroll stays
+continuous across the s3/s4 boundary (s3 ends at shot3a 12.0, s4 resumes
+at 12.0). Segment durations, audio, overlays and subtitles are untouched.
 """
 import argparse
 import os
@@ -51,10 +62,10 @@ SEGMENTS = [
                   ("ov-day7.png", 0.36, 0.64),
                   ("ov-day8.png", 0.67, 0.97)]},
     {"audio": "s3.wav", "extra": 0.0,
-     "clips": [("shot3a.mp4", 0.0, 12.0), ("shot3b.mp4", 44.0, 52.0)],
+     "clips": [("shot3a.mp4", 6.2, 12.0), ("shot3b.mp4", 40.0, 51.96)],
      "overlays": []},
     {"audio": "s4.wav", "extra": 0.0,
-     "clips": [("shot3a.mp4", 12.0, 19.88), ("shot3b.mp4", 24.0, 34.0)],
+     "clips": [("shot3a.mp4", 12.0, 19.88), ("shot3b.mp4", 25.2, 34.0)],
      "overlays": []},
     {"audio": "s5.wav", "extra": 3.5,
      "clips": [("shot4a.mp4", 21.0, 25.0), ("shot4b.mp4", 24.0, 30.32),
