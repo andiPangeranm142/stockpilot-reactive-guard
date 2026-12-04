@@ -159,8 +159,11 @@ cb_after=$(cast call "$GUARD" "callbacksRequested()" --rpc-url "$LASNA_RPC" | xa
 stale_after=$(cast call "$GUARD" "staleEvents()" --rpc-url "$LASNA_RPC" | xargs cast --to-dec)
 guard_lreact=$(cast balance "$GUARD" --rpc-url "$LASNA_RPC")
 echo "  paused=$paused_now canIncrease=$can_inc executorLastNavAt=$last_nav_at governingLastNavAt=$gov_after guardWeight=$guard_weight_after execWeight=$exec_weight_after events=$ev_after callbacks=$cb_after staleEvents=$stale_after"
-if [ "$EXPECTED_PAUSED" = "true" ] && [ "$paused_now" != "true" ]; then echo "STATE MISMATCH: expected paused=true, got $paused_now"; exit 7; fi
-if [ "$EXPECTED_PAUSED" = "false" ] && [ "$paused_now" != "false" ]; then echo "STATE MISMATCH: expected paused=false, got $paused_now"; exit 7; fi
+# cast call returns a 32-byte hex word, not "true"/"false" — normalise first.
+paused_dec=$(cast --to-dec "$paused_now")
+can_inc_dec=$(cast --to-dec "$can_inc")
+if [ "$EXPECTED_PAUSED" = "true" ] && [ "$paused_dec" != "1" ]; then echo "STATE MISMATCH: expected paused=true, got $paused_now"; exit 7; fi
+if [ "$EXPECTED_PAUSED" = "false" ] && [ "$paused_dec" != "0" ]; then echo "STATE MISMATCH: expected paused=false, got $paused_now"; exit 7; fi
 if [ "$EXPECTED_GOVERNING" != "0" ] && [ "$gov_after" != "$EXPECTED_GOVERNING" ]; then echo "GOVERNING MISMATCH: expected guard lastNavAt=$EXPECTED_GOVERNING, got $gov_after (anti-refresh proof FAILED)"; exit 8; fi
 if [ "$guard_weight_after" != "$WEIGHT" ]; then echo "WEIGHT MISMATCH: expected guard targetWeightBps=$WEIGHT, got $guard_weight_after"; exit 8; fi
 if [ "$exec_weight_after" != "$WEIGHT" ]; then echo "WEIGHT MISMATCH: expected executor targetWeightBps=$WEIGHT, got $exec_weight_after"; exit 8; fi
@@ -194,8 +197,8 @@ rec = {
   "callbackStatus": $cb_status,
   "endToEndSeconds": $latency,
   "endState": {
-    "paused": "$paused_now" == "true",
-    "canIncrease": "$can_inc" == "true",
+    "paused": $paused_dec == 1,
+    "canIncrease": $can_inc_dec == 1,
     "executorLastNavAt": $last_nav_at,
     "governingAsOf": $gov_after,
     "guardTargetWeightBps": $guard_weight_after,

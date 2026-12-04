@@ -139,8 +139,8 @@
     <p class="sub">All three verified on Sourcify (exact match). Testnet only — no real money anywhere in this project.</p>
     <div class="contracts">
       <div class="contract"><span class="chain">Base Sepolia · 84532</span><b>NavRegistry</b><div class="addr mono" id="addr-registry">0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3</div><a href="https://sepolia.basescan.org/address/0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3" target="_blank" rel="noopener">Basescan ↗</a> · <a href="https://repo.sourcify.dev/contracts/84532/0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3/" target="_blank" rel="noopener">Sourcify ↗</a></div>
-      <div class="contract"><span class="chain">Lasna · 5318007</span><b>NavStalenessGuard</b><div class="addr mono">0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5</div><a href="https://lasna.reactscan.net/address/0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5" target="_blank" rel="noopener">Reactscan ↗</a> · <a href="https://repo.sourcify.dev/contracts/5318007/0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5/" target="_blank" rel="noopener">Sourcify ↗</a></div>
-      <div class="contract"><span class="chain">Base Sepolia · 84532</span><b>GuardExecutor</b><div class="addr mono">0xAa565e102F7fB81D4A25764dceA39bA66C7e5329</div><a href="https://sepolia.basescan.org/address/0xAa565e102F7fB81D4A25764dceA39bA66C7e5329" target="_blank" rel="noopener">Basescan ↗</a> · <a href="https://repo.sourcify.dev/contracts/84532/0xAa565e102F7fB81D4A25764dceA39bA66C7e5329/" target="_blank" rel="noopener">Sourcify ↗</a></div>
+      <div class="contract"><span class="chain">Lasna · 5318007</span><b>NavStalenessGuard</b><div class="addr mono">0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6</div><a href="https://lasna.reactscan.net/address/0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6" target="_blank" rel="noopener">Reactscan ↗</a> · <a href="https://repo.sourcify.dev/contracts/5318007/0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6/" target="_blank" rel="noopener">Sourcify ↗</a></div>
+      <div class="contract"><span class="chain">Base Sepolia · 84532</span><b>GuardExecutor</b><div class="addr mono">0x456a54299C8F0035dBbD92B1553555147f278d11</div><a href="https://sepolia.basescan.org/address/0x456a54299C8F0035dBbD92B1553555147f278d11" target="_blank" rel="noopener">Basescan ↗</a> · <a href="https://repo.sourcify.dev/contracts/84532/0x456a54299C8F0035dBbD92B1553555147f278d11/" target="_blank" rel="noopener">Sourcify ↗</a></div>
     </div>
   </section>
 
@@ -171,8 +171,8 @@ import { ethers } from "ethers";
 const BASE_RPC = "https://sepolia.base.org";
 const LASNA_RPC = "https://lasna-rpc.rnk.dev/";
 const REGISTRY = "0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3";
-const GUARD = "0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5";
-const EXECUTOR = "0xAa565e102F7fB81D4A25764dceA39bA66C7e5329";
+const GUARD = "0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6";
+const EXECUTOR = "0x456a54299C8F0035dBbD92B1553555147f278d11";
 const STALE_AFTER = 7 * 86400;
 
 const REGISTRY_ABI = ["function lastNav(bytes32) view returns (uint256)", "function lastNavAt(bytes32) view returns (uint256)", "function lastTargetWeightBps(bytes32) view returns (uint16)", "function publishCount(bytes32) view returns (uint256)"];

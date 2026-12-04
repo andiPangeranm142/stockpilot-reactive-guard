@@ -45,20 +45,20 @@ All three are verified on Sourcify (exact match). Testnet only — no real money
 | Contract | Chain | Address | Sourcify |
 | --- | --- | --- | --- |
 | NavRegistry | Base Sepolia (84532) | [0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3](https://sepolia.basescan.org/address/0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3) | [exact match](https://repo.sourcify.dev/contracts/84532/0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3/) |
-| NavStalenessGuard | Lasna (5318007) | [0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5](https://lasna.reactscan.net/address/0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5) | [exact match](https://repo.sourcify.dev/contracts/5318007/0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5/) |
-| GuardExecutor | Base Sepolia (84532) | [0xAa565e102F7fB81D4A25764dceA39bA66C7e5329](https://sepolia.basescan.org/address/0xAa565e102F7fB81D4A25764dceA39bA66C7e5329) | [exact match](https://repo.sourcify.dev/contracts/84532/0xAa565e102F7fB81D4A25764dceA39bA66C7e5329/) |
+| NavStalenessGuard | Lasna (5318007) | [0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6](https://lasna.reactscan.net/address/0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6) | [exact match](https://repo.sourcify.dev/contracts/5318007/0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6/) |
+| GuardExecutor | Base Sepolia (84532) | [0x456a54299C8F0035dBbD92B1553555147f278d11](https://sepolia.basescan.org/address/0x456a54299C8F0035dBbD92B1553555147f278d11) | [exact match](https://repo.sourcify.dev/contracts/84532/0x456a54299C8F0035dBbD92B1553555147f278d11/) |
 
 Deployment transactions:
 
 | Step | Transaction |
 | --- | --- |
 | NavRegistry deployed | [0xd939428e4d07b11dbaf6feb2ba9f99a818cec618bb355039981000dd71cb9cd7](https://sepolia.basescan.org/tx/0xd939428e4d07b11dbaf6feb2ba9f99a818cec618bb355039981000dd71cb9cd7) |
-| NavStalenessGuard deployed (funded 0.1 lREACT) | [0x79e5d7aedf50c918d8b31d2c3a1f41cd3975d7f6e815b08af6c27c6c56856817](https://lasna.reactscan.net/tx/0x79e5d7aedf50c918d8b31d2c3a1f41cd3975d7f6e815b08af6c27c6c56856817) |
-| GuardExecutor deployed | [0x849c2179cf5f1f5bb907081e7d33aec4deaacd1274daaaaaa24f32ad2f40eb0c](https://sepolia.basescan.org/tx/0x849c2179cf5f1f5bb907081e7d33aec4deaacd1274daaaaaa24f32ad2f40eb0c) |
-| Guard wired to executor (`setExecutor`) | [0x568f1917187dbfd1d25f8b34853badbae181ec5b761fb9e43b72811928ede53a](https://lasna.reactscan.net/tx/0x568f1917187dbfd1d25f8b34853badbae181ec5b761fb9e43b72811928ede53a) |
-| Executor funded (0.0002 ETH, pays for callback delivery) | [0x14a74642648579c580fd1f6e1481210acea858cc1b7f5225add9a7f4542958df](https://sepolia.basescan.org/tx/0x14a74642648579c580fd1f6e1481210acea858cc1b7f5225add9a7f4542958df) |
+| NavStalenessGuard deployed (funded 0.18 lREACT) | [0xdc32d5cba18b12406771cc8fe1631d3b8788cf2517be2ba585242721cd797514](https://lasna.reactscan.net/tx/0xdc32d5cba18b12406771cc8fe1631d3b8788cf2517be2ba585242721cd797514) |
+| GuardExecutor deployed | [0x02f92abd53bd2f8a5a22becb4cf26577a89202d09709b02ed1cb3db867555814](https://sepolia.basescan.org/tx/0x02f92abd53bd2f8a5a22becb4cf26577a89202d09709b02ed1cb3db867555814) |
+| Guard wired to executor (`setExecutor`) | [0x372351d9f752023fe2d0e2d524d06287db781eb627364992460d16adeb46f57f](https://lasna.reactscan.net/tx/0x372351d9f752023fe2d0e2d524d06287db781eb627364992460d16adeb46f57f) |
+| Executor funded (0.0002 ETH, pays for callback delivery) | [0xb8b04daa43710c6aeec0c4f4d290ff5c71a5345c49c049f4b4f9df10e14dec20](https://sepolia.basescan.org/tx/0xb8b04daa43710c6aeec0c4f4d290ff5c71a5345c49c049f4b4f9df10e14dec20) |
 
-The first deployment (4 Dec 2026 morning) was superseded the same day after a frame-by-frame re-watch of the invitation video showed two missed requirements — the anti-refresh rule and the target weight in the event. The old addresses are kept on record in [`deployments.json`](deployments.json) under `superseded` (with the reason), and are never reused. One publish went to the old registry before the pause and was never processed by the old guard (its `eventsHandled` stayed 0); the event topic has since changed, so it can never be processed.
+The first deployment (4 Dec 2026 morning) was superseded the same day after a frame-by-frame re-watch of the invitation video showed two missed requirements — the anti-refresh rule and the target weight in the event. The second deployment (v2) was superseded hours later when a real bug was found on-chain: its guard checked `opCode != 1`, but the relayer delivers `opCode 2` for this event (one indexed parameter = two topics = LOG2), so its first reactive evaluation was silently dropped (reactive tx [0xc94fa03d…](https://lasna.reactscan.net/tx/0xc94fa03d39f9db88ebc42b6d102f081c4c29ee889b8c51b631cf22083aacd58c), zero logs) — the same wrong value was baked into the tests, which is why 49 tests passed while the deployed guard dropped every event. The fix (`!= 2`), a replay test using the exact delivered log record, and the current deployment (v3, above) followed. All old addresses are kept on record in [`deployments.json`](deployments.json) under `superseded` (with the reasons), and are never reused. One publish went to the old registry before the pause and was never processed by the old guard (its `eventsHandled` stayed 0); the event topic has since changed, so it can never be processed.
 
 Callback proxy (official): `0x476F44b11F5C942c58f4c8E3d0300E5710743585`.
 Holdings tracked at deploy: `NVDAc`, `INTCc` (more can be added by the owner).
@@ -67,13 +67,13 @@ Holdings tracked at deploy: `NVDAc`, `INTCc` (more can be added by the owner).
 
 Every loop ran end-to-end on testnet: publish → reactive evaluation on Lasna → callback on Base Sepolia → executor state verified on-chain. Full records live in [`loops/`](loops/) (one JSON file per loop, blocks in decimal).
 
-| Loop | What happened | Result |
-| --- | --- | --- |
-| 1 | Fresh NAV for NVDAc, $186.10 (`asOf` = now), target 25% | Eligible — `paused` false, `canIncrease` true |
-| 2 | Same NAV for NVDAc re-published ($186.10, newer `asOf`), target 30% | Anti-refresh proof — governing `lastNavAt` did NOT move, weight updated to 30%, still eligible |
-| 3 | Changed NAV for NVDAc, $185.42 (`asOf` = now − 8 days), target 30% | Paused — `paused` true, `canIncrease` false |
-| 4 | Changed NAV for NVDAc again, $187.05 (`asOf` = now), target 30% | Recovered — `paused` false again |
-| 5 | Fresh NAV for INTCc, $34.20 (`asOf` = now), target 15% | Eligible — second holding, same rule |
+| Loop | What happened | Result | Transactions (publish / react / callback) |
+| --- | --- | --- | --- |
+| 1 | Fresh NAV for NVDAc, $186.10 (`asOf` = now), target 25% | Eligible — `paused` false, `canIncrease` true, 2s end-to-end | [publish](https://sepolia.basescan.org/tx/0x53c147dc1ba0c8d9eb9c37756661480aeba6886c450e9eb1743f3cc69f9381b3) / [react](https://lasna.reactscan.net/tx/0x232e38c3ba0a378a6a65536da08dda27986fcc2f0e431bbb0792190207084259) / [callback](https://sepolia.basescan.org/tx/0x85ee3818c767d920b5d3a8ad36ad6b7ef3b9604334838decd3558d02a2e5cc0c) |
+| 2 | Same NAV for NVDAc re-published ($186.10, newer `asOf`), target 30% | Anti-refresh proof — governing `lastNavAt` did NOT move, weight updated to 30%, still eligible, 1s | [publish](https://sepolia.basescan.org/tx/0x826e9620ae80f64a088bcf70ad91eae20e406456fbbdb8255e6ff1f24099e7a5) / [react](https://lasna.reactscan.net/tx/0x543e7f31bab540436df34d049e9765143e0c2d2ca5ccbd3e3d17103849b51741) / [callback](https://sepolia.basescan.org/tx/0x80b6531c9a3d693e983ca6c3750180c5522af2b742be31b973d1255cce65380d) |
+| 3 | Changed NAV for NVDAc, $185.42 (`asOf` = now − 8 days), target 30% | Paused — `paused` true, `canIncrease` false, 2s | [publish](https://sepolia.basescan.org/tx/0xce7621a34ef1900651e4f77011c812de3cfd8a78c19ef23f3d033068ae49253e) / [react](https://lasna.reactscan.net/tx/0x0992ec30f237aff5d473cb89b60260c7a8b9bdab9ee972305b239e5a68dcdb4b) / [callback](https://sepolia.basescan.org/tx/0xf14b9144e7fb67a05ffb4c623e5c414ea3c16cd190795b0b91308a72c5c7a28e) |
+| 4 | Changed NAV for NVDAc again, $187.05 (`asOf` = now), target 30% | Recovered — `paused` false again, 2s | [publish](https://sepolia.basescan.org/tx/0x5eba9796e1faec4a386cf306a2cdce6d72be5583792f3a63db4faf1af1a8041f) / [react](https://lasna.reactscan.net/tx/0xdf270364fe1a22f596eb40845c30b0fe82d5031a0e7c9b2817aa0a25177ecca3) / [callback](https://sepolia.basescan.org/tx/0x5a231c3c7816e5e6061142cef9dc076a986dae5cf90a3527e598053d64dc8e3f) |
+| 5 | Fresh NAV for INTCc, $34.20 (`asOf` = now), target 15% | Eligible — second holding, same rule, 2s | [publish](https://sepolia.basescan.org/tx/0x55b673425ae4832446a248f7eda565cfd24a841bed3c8d70697ae501d863ad61) / [react](https://lasna.reactscan.net/tx/0x9aebc987c3d9a654f2afa8a8ffbd25798d00dd984d5257456fa3cf85f176e77a) / [callback](https://sepolia.basescan.org/tx/0xc018b7f1d2c6b711a7bb6bf0c90560609d59983a5d2cf8e739cf416f06f4e64d) |
 
 ## Tests
 
@@ -93,16 +93,16 @@ Boundary cases covered: exactly 7 days old is fresh, 7 days + 1 second is stale,
 
 ```bash
 # Guard state on Lasna
-cast call 0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5 "eventsHandled()" --rpc-url https://lasna-rpc.rnk.dev/
-cast call 0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5 "callbacksRequested()" --rpc-url https://lasna-rpc.rnk.dev/
+cast call 0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6 "eventsHandled()" --rpc-url https://lasna-rpc.rnk.dev/
+cast call 0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6 "callbacksRequested()" --rpc-url https://lasna-rpc.rnk.dev/
 # Governing timestamp + target weight for NVDAc (Lasna)
-cast call 0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5 "lastNavAt(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://lasna-rpc.rnk.dev/
-cast call 0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5 "targetWeightBps(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://lasna-rpc.rnk.dev/
+cast call 0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6 "lastNavAt(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://lasna-rpc.rnk.dev/
+cast call 0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6 "targetWeightBps(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://lasna-rpc.rnk.dev/
 
 # Executor state on Base Sepolia (NVDAc)
-cast call 0xAa565e102F7fB81D4A25764dceA39bA66C7e5329 "paused(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
-cast call 0xAa565e102F7fB81D4A25764dceA39bA66C7e5329 "canIncrease(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
-cast call 0xAa565e102F7fB81D4A25764dceA39bA66C7e5329 "targetWeightBps(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
+cast call 0x456a54299C8F0035dBbD92B1553555147f278d11 "paused(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
+cast call 0x456a54299C8F0035dBbD92B1553555147f278d11 "canIncrease(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
+cast call 0x456a54299C8F0035dBbD92B1553555147f278d11 "targetWeightBps(bytes32)" 0x4e5644416300000000000000000000000000000000000000000000000000000000 --rpc-url https://sepolia.base.org
 ```
 
 ## StockPilot is the dependency, not the submission

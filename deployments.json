@@ -2,17 +2,19 @@
   "contracts": {
     "baseSepolia": {
       "GuardExecutor": {
-        "address": "0xAa565e102F7fB81D4A25764dceA39bA66C7e5329",
-        "callbackSender": "0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5",
-        "deployTx": "0x849c2179cf5f1f5bb907081e7d33aec4deaacd1274daaaaaa24f32ad2f40eb0c",
-        "fundTx": "0x14a74642648579c580fd1f6e1481210acea858cc1b7f5225add9a7f4542958df",
+        "address": "0x456a54299C8F0035dBbD92B1553555147f278d11",
+        "callbackSender": "0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6",
+        "deployTx": "0x02f92abd53bd2f8a5a22becb4cf26577a89202d09709b02ed1cb3db867555814",
+        "deployBlock": 67201958,
+        "fundTx": "0xb8b04daa43710c6aeec0c4f4d290ff5c71a5345c49c049f4b4f9df10e14dec20",
         "fundedEth": "0.0002",
         "sourcify": "exact_match",
-        "sourcifyUrl": "https://repo.sourcify.dev/contracts/84532/0xAa565e102F7fB81D4A25764dceA39bA66C7e5329/",
+        "sourcifyUrl": "https://repo.sourcify.dev/contracts/84532/0x456a54299C8F0035dBbD92B1553555147f278d11/",
         "trackedHoldings": [
           "NVDAc",
           "INTCc"
-        ]
+        ],
+        "version": "v3"
       },
       "NavRegistry": {
         "address": "0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3",
@@ -27,23 +29,26 @@
     },
     "lasna": {
       "NavStalenessGuard": {
-        "address": "0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5",
+        "address": "0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6",
         "callbackGasLimit": 500000,
         "constructorArgs": [
           "84532",
           "0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3",
           "0x4ba720bdd5d61e7fedcac0b2240031c779d684fa70665f537a955258320ad055"
         ],
-        "deployTx": "0x79e5d7aedf50c918d8b31d2c3a1f41cd3975d7f6e815b08af6c27c6c56856817",
+        "deployTx": "0xdc32d5cba18b12406771cc8fe1631d3b8788cf2517be2ba585242721cd797514",
+        "deployBlock": 9910178,
         "destinationChainId": 84532,
-        "executor": "0xAa565e102F7fB81D4A25764dceA39bA66C7e5329",
-        "fundedLreact": "0.1",
+        "executor": "0x456a54299C8F0035dBbD92B1553555147f278d11",
+        "fundedLreact": "0.18",
         "navTopic0": "0x4ba720bdd5d61e7fedcac0b2240031c779d684fa70665f537a955258320ad055",
         "navTopicSignature": "NavPublished(bytes32,uint256,uint256,uint16)",
-        "setExecutorTx": "0x568f1917187dbfd1d25f8b34853badbae181ec5b761fb9e43b72811928ede53a",
+        "setExecutorTx": "0x372351d9f752023fe2d0e2d524d06287db781eb627364992460d16adeb46f57f",
+        "setExecutorBlock": 9910210,
         "sourcify": "exact_match",
-        "sourcifyUrl": "https://repo.sourcify.dev/contracts/5318007/0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5/",
-        "staleAfterSeconds": 604800
+        "sourcifyUrl": "https://repo.sourcify.dev/contracts/5318007/0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6/",
+        "staleAfterSeconds": 604800,
+        "version": "v3"
       },
       "chainId": 5318007,
       "explorer": "https://lasna.reactscan.net/",
@@ -106,6 +111,14 @@
       "lreactOut": "0.115",
       "note": "consolidation top-up 4 Dec ~13:00 WIB ahead of the opCode-fix redeploy; deployer lREACT after: 0.153, ETH after: 0.0000739",
       "tx": "0x1e3f98e1daa31f2c58102496721697c814c57f3da404b9acbe456352b704c75e"
+    },
+    "lasnaFaucetTopUp3": {
+      "ethIn": "0.002",
+      "faucetContract": "0x2afaFD298b23b62760711756088F75B7409f5967",
+      "lreactOut": "0.2",
+      "note": "4 Dec 2026: parent claimed 0.005 ETH from Zalalena faucet on his phone (deployer 0.0000739 -> 0.0050739 ETH, verified on-chain); converted 0.002 ETH -> 0.2 lREACT for the v3 redeploy + 5 loops. Deployer after: 0.353 lREACT / 0.0030739 ETH. Guard funded 0.18 lREACT at deploy.",
+      "tx": "0xe86171a103276b7896cc74d64a145d01da578f3a1873b015b9517da2f8dfc6c4",
+      "txBlock": 67201708
     }
   },
   "project": "StockPilot Reactive Guard",
@@ -123,6 +136,13 @@
         "deployTx": "0x3aef92b1a8125c3d2296147b63d53cebce40914c0ff8f4f63147780c0dbcc2e5",
         "note": "unverified Loop 1 publish 0x4d009d432feb10aaf9f2233308f0c80af974cd1f1e71de09b0727a6ddcd7450d (Base block 67149042) was sent to this registry; the old guard never processed it (eventsHandled stayed 0) and the event topic is now different, so it will never be processed",
         "sourcify": "exact_match"
+      },
+      "GuardExecutorV2": {
+        "address": "0xAa565e102F7fB81D4A25764dceA39bA66C7e5329",
+        "deployTx": "0x849c2179cf5f1f5bb907081e7d33aec4deaacd1274daaaaaa24f32ad2f40eb0c",
+        "fundedEth": "0.0002",
+        "note": "v2 executor (opCode LOG1 bug in the v2 guard) \u2014 superseded by v3 0x456a54299C8F0035dBbD92B1553555147f278d11 on 2026-12-04; stranded 0.0002 ETH, no withdraw function; testnet only",
+        "sourcify": "exact_match"
       }
     },
     "lasna": {
@@ -132,13 +152,112 @@
         "fundedLreact": "0.1",
         "note": "stranded 0.0889054 lREACT \u2014 no withdraw function; testnet only",
         "sourcify": "exact_match"
+      },
+      "NavStalenessGuardV2": {
+        "address": "0xe3Ea3B519367A6310b603E5E30EDEbe5E22578D5",
+        "deployTx": "0x79e5d7aedf50c918d8b31d2c3a1f41cd3975d7f6e815b08af6c27c6c56856817",
+        "fundedLreact": "0.1",
+        "note": "v2 guard with the opCode LOG1 bug (react() checked != 1, relayer delivers opCode 2, so every event was silently dropped \u2014 proven by reactive tx 0xc94fa03d\u2026); superseded by v3 0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6 on 2026-12-04; stranded ~0.0889 lREACT, no withdraw function; testnet only",
+        "sourcify": "exact_match"
       }
     },
     "reason": "Spec correction 4 Dec 2026 ~10:02 WIB after re-watching Garcia Capital's DM frame by frame: v1 missed (1) the anti-refresh rule \u2014 a same-value NAV re-publish must NOT move the governing timestamp \u2014 and (2) targetWeightBps in NavPublished, stored by the guard and passed in the callback. Superseded contracts are kept on record, never reused.",
-    "supersededAt": "2026-12-04"
+    "supersededAt": "2026-12-04",
+    "reasonV3": "Redeploy 2026-12-04 after the opCode LOG1->LOG2 fix (v2 guard silently dropped every event). v3 = fixed source, 50/50 tests passing."
   },
   "tests": "50 passed, 0 failed (forge test, 5 suites, 4 Dec 2026)",
-  "verifiedLoops": [],
+  "verifiedLoops": [
+    {
+      "loop": 1,
+      "label": "Loop 1 fresh NVDAc",
+      "holding": "NVDAc",
+      "navUsd": 186.1,
+      "asOf": 1796362396,
+      "targetWeightBps": 2500,
+      "publishTx": "0x53c147dc1ba0c8d9eb9c37756661480aeba6886c450e9eb1743f3cc69f9381b3",
+      "publishBlock": 67202712,
+      "reactiveTx": "0x232e38c3ba0a378a6a65536da08dda27986fcc2f0e431bbb0792190207084259",
+      "reactiveBlock": 9910333,
+      "callbackTx": "0x85ee3818c767d920b5d3a8ad36ad6b7ef3b9604334838decd3558d02a2e5cc0c",
+      "callbackBlock": 67202723,
+      "endToEndSeconds": 2,
+      "paused": false,
+      "canIncrease": true,
+      "governingAsOf": 1796362396
+    },
+    {
+      "loop": 2,
+      "label": "Loop 2 same NAV anti-refresh",
+      "holding": "NVDAc",
+      "navUsd": 186.1,
+      "asOf": 1796362503,
+      "targetWeightBps": 3000,
+      "publishTx": "0x826e9620ae80f64a088bcf70ad91eae20e406456fbbdb8255e6ff1f24099e7a5",
+      "publishBlock": 67203243,
+      "reactiveTx": "0x543e7f31bab540436df34d049e9765143e0c2d2ca5ccbd3e3d17103849b51741",
+      "reactiveBlock": 9910430,
+      "callbackTx": "0x80b6531c9a3d693e983ca6c3750180c5522af2b742be31b973d1255cce65380d",
+      "callbackBlock": 67203249,
+      "endToEndSeconds": 1,
+      "paused": false,
+      "canIncrease": true,
+      "governingAsOf": 1796362396
+    },
+    {
+      "loop": 3,
+      "label": "Loop 3 stale NAV pauses",
+      "holding": "NVDAc",
+      "navUsd": 185.42,
+      "asOf": 1795671357,
+      "targetWeightBps": 3000,
+      "publishTx": "0xce7621a34ef1900651e4f77011c812de3cfd8a78c19ef23f3d033068ae49253e",
+      "publishBlock": 67203510,
+      "reactiveTx": "0x0992ec30f237aff5d473cb89b60260c7a8b9bdab9ee972305b239e5a68dcdb4b",
+      "reactiveBlock": 9910480,
+      "callbackTx": "0xf14b9144e7fb67a05ffb4c623e5c414ea3c16cd190795b0b91308a72c5c7a28e",
+      "callbackBlock": 67203519,
+      "endToEndSeconds": 2,
+      "paused": true,
+      "canIncrease": false,
+      "governingAsOf": 1795671357
+    },
+    {
+      "loop": 4,
+      "label": "Loop 4 fresh NAV unpauses",
+      "holding": "NVDAc",
+      "navUsd": 187.05,
+      "asOf": 1796362608,
+      "targetWeightBps": 3000,
+      "publishTx": "0x5eba9796e1faec4a386cf306a2cdce6d72be5583792f3a63db4faf1af1a8041f",
+      "publishBlock": 67203769,
+      "reactiveTx": "0xdf270364fe1a22f596eb40845c30b0fe82d5031a0e7c9b2817aa0a25177ecca3",
+      "reactiveBlock": 9910527,
+      "callbackTx": "0x5a231c3c7816e5e6061142cef9dc076a986dae5cf90a3527e598053d64dc8e3f",
+      "callbackBlock": 67203778,
+      "endToEndSeconds": 2,
+      "paused": false,
+      "canIncrease": true,
+      "governingAsOf": 1796362608
+    },
+    {
+      "loop": 5,
+      "label": "Loop 5 fresh INTCc",
+      "holding": "INTCc",
+      "navUsd": 34.2,
+      "asOf": 1796362661,
+      "targetWeightBps": 1500,
+      "publishTx": "0x55b673425ae4832446a248f7eda565cfd24a841bed3c8d70697ae501d863ad61",
+      "publishBlock": 67204032,
+      "reactiveTx": "0x9aebc987c3d9a654f2afa8a8ffbd25798d00dd984d5257456fa3cf85f176e77a",
+      "reactiveBlock": 9910577,
+      "callbackTx": "0xc018b7f1d2c6b711a7bb6bf0c90560609d59983a5d2cf8e739cf416f06f4e64d",
+      "callbackBlock": 67204044,
+      "endToEndSeconds": 2,
+      "paused": false,
+      "canIncrease": true,
+      "governingAsOf": 1796362661
+    }
+  ],
   "diagnosisOpCodeBug": {
     "found": "2026-12-04 ~12:30-13:00 WIB",
     "summary": "The v2 guard's react() checked `log_.opCode != 1` (comment said NavPublished is a LOG1). The relayer delivered opCode 2: one indexed parameter means TWO topics (topic0 + topic1) = LOG2. The event was processed in ~1s (Lasna block 9902447, reactive tx 0xc94fa03d39f9db88ebc42b6d102f081c4c29ee889b8c51b631cf22083aacd58c, gasUsed 72640, zero logs) and silently dropped \u2014 react() returned early before NavEvaluated. The relayer is NOT stalled; the guard's own check was wrong. The same bug was baked into the unit-test helper (_log opCode 1) and the fork replay test, which is why 49 tests passed while on-chain react() dropped every event.",
@@ -146,6 +265,7 @@
     "cost": "Each dropped react() still burned ~0.0111 lREACT from the guard (v2 guard 0.1 -> 0.0889041 after one react).",
     "fix": "src/NavStalenessGuard.sol: `!= 1` -> `!= 2` with a LOG2 comment; test helper opCode -> 2; wrong-opCode test now uses 1; replay test uses the exact delivered LogRecord (opCode 2, logIndex 16) against a fresh guard built from current source (it failed against the old deployed bytecode first, correctly reproducing the bug, then passed after the rewrite). 50/50 tests pass.",
     "consumedPublish": "The v2 Loop 1 publish 0x2e5a8cb4d7e01201c524d349b53e2bea7ad4a13d5db5b671de7df22abffafb9d (Base block 67159898, NVDAc $186.10, asOf 1796353834, weight 2500) was consumed by the dropped react(); the new guard subscribes from ITS deploy block, so Loop 1 must be re-published fresh after redeploy.",
-    "fundingBlocker": "After consolidating ALL testnet ETH (deployer 0.000284 + StockPilot 0.00045 + user2 0.00049 = 0.001224 ETH) and faucet-converting 0.00115 ETH -> 0.115 lREACT, the deployer holds 0.153 lREACT + 0.0000739 ETH. Redeploy + 5 loops need ~0.26-0.28 lREACT (guard deploy ~0.11 + setExecutor ~0.008 + ~0.03/react x 5). Shortfall ~0.11-0.13 lREACT (~0.0011-0.0013 ETH). QDay testnet wallet 0xf2Cc349a7629Ef20110621f713A7153306b05651 is EMPTY on both chains. No other Andi testnet wallet found with funds. NEED: ~0.002 Base Sepolia ETH to the deployer via a public faucet (parent to arrange) before the redeploy."
+    "fundingBlocker": "After consolidating ALL testnet ETH (deployer 0.000284 + StockPilot 0.00045 + user2 0.00049 = 0.001224 ETH) and faucet-converting 0.00115 ETH -> 0.115 lREACT, the deployer holds 0.153 lREACT + 0.0000739 ETH. Redeploy + 5 loops need ~0.26-0.28 lREACT (guard deploy ~0.11 + setExecutor ~0.008 + ~0.03/react x 5). Shortfall ~0.11-0.13 lREACT (~0.0011-0.0013 ETH). QDay testnet wallet 0xf2Cc349a7629Ef20110621f713A7153306b05651 is EMPTY on both chains. No other Andi testnet wallet found with funds. NEED: ~0.002 Base Sepolia ETH to the deployer via a public faucet (parent to arrange) before the redeploy.",
+    "fundingBlockerResolved": "2026-12-04: parent claimed 0.005 ETH from Zalalena faucet (phone); 0.002 ETH converted to 0.2 lREACT (tx 0xe86171a1\u2026). Deployer 0.353 lREACT before v3 redeploy; v3 guard funded 0.18 lREACT, deployer keeps 0.075 lREACT reserve."
   }
 }

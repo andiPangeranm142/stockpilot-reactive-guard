@@ -1,0 +1,48 @@
+{
+  "project": "StockPilot Reactive Guard",
+  "loop": 2,
+  "label": "Loop 2 same NAV anti-refresh",
+  "holding": "NVDAc",
+  "nav8": 18610000000,
+  "navUsd": 186.1,
+  "asOf": 1796362503,
+  "targetWeightBps": 3000,
+  "expectedPaused": false,
+  "expectedGoverningAsOf": 1796362396,
+  "publishTx": "0x826e9620ae80f64a088bcf70ad91eae20e406456fbbdb8255e6ff1f24099e7a5",
+  "publishBlock": 67203243,
+  "publishTimestamp": 1796362517,
+  "reactiveTx": "0x543e7f31bab540436df34d049e9765143e0c2d2ca5ccbd3e3d17103849b51741",
+  "reactiveBlock": 9910430,
+  "reactiveTimestamp": 1796362516,
+  "reactiveLatencySeconds": -1,
+  "callbackTx": "0x80b6531c9a3d693e983ca6c3750180c5522af2b742be31b973d1255cce65380d",
+  "callbackBlock": 67203249,
+  "callbackTimestamp": 1796362518,
+  "callbackFrom": "0xf9f61c1d3325e2d4abb55dd9e0db84f7a0d914b0",
+  "callbackStatus": 1,
+  "endToEndSeconds": 1,
+  "endState": {
+    "paused": false,
+    "canIncrease": true,
+    "executorLastNavAt": 1796362396,
+    "governingAsOf": 1796362396,
+    "guardTargetWeightBps": 3000,
+    "executorTargetWeightBps": 3000
+  },
+  "guardCounters": {
+    "eventsHandledBefore": 1,
+    "eventsHandledAfter": 2,
+    "callbacksRequestedBefore": 1,
+    "callbacksRequestedAfter": 2,
+    "staleEventsAfter": 0,
+    "governingLastNavAtBefore": 1796362396,
+    "governingLastNavAtAfter": 1796362396
+  },
+  "guardLreactWeiAfter": "137342700000000000",
+  "contracts": {
+    "registry": "0xe49F7a7a23F82E18993A8dA083Fd511a4c4D96d3",
+    "guard": "0x32BF8adb7c29305a4447a529C1eCdA8083CDa8c6",
+    "executor": "0x456a54299C8F0035dBbD92B1553555147f278d11"
+  }
+}
